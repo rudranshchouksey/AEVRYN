@@ -5,8 +5,11 @@
  * results and imagery are intentionally empty until approved case-study
  * content and media are provided. Do not fill these fields with guesses.
  *
- * Third-party company names (e.g. Dr. Reddy's, Pfizer, EirGrid) are shown as
- * plain text only — no logos — pending confirmation that AEVRYN may name them.
+ * VISIBILITY (Stage 4 decision): no project is approved for public use.
+ * Every entry stays internal (`publicUseConfirmed: false`). Public pages must
+ * import `publicProjects` — never `projects` — so unapproved names, logos and
+ * details can't render. `npm run build` fails if any unapproved name appears
+ * in the generated site (scripts/verify-unpublished.mjs).
  */
 
 export type Project = {
@@ -21,6 +24,10 @@ export type Project = {
   image: string | null;
   /** Frame proportion for the gallery's editorial rhythm. */
   frame: "portrait" | "landscape" | "square";
+  /** Explicit approval to name this project publicly. Default false. */
+  publicUseConfirmed: boolean;
+  /** Divisions involved (approved), for service-page "Related work". */
+  divisions: readonly string[];
 };
 
 const names = ["EARO AI", "Script Assist", "Dr. Reddy's", "TeamSync AI", "Archverse", "Pfizer", "EirGrid"] as const;
@@ -28,7 +35,14 @@ const frames: Project["frame"][] = ["portrait", "landscape", "square", "portrait
 
 const slugify = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** Internal register — do not import into public pages. */
 export const projects: readonly Project[] = names.map((name, i) => {
   const slug = slugify(name);
-  return { name, slug, href: `/work/${slug}`, summary: null, disciplines: [], image: null, frame: frames[i] };
+  return { name, slug, href: `/work/${slug}`, summary: null, disciplines: [], image: null, frame: frames[i], publicUseConfirmed: false, divisions: [] };
 });
+
+/** The ONLY project list public pages may use. */
+export const publicProjects: readonly Project[] = projects.filter((p) => p.publicUseConfirmed);
+
+/** Approved projects tagged with a division (service-page "Related work"). */
+export const publicProjectsFor = (divisionSlug: string) => publicProjects.filter((p) => p.divisions.includes(divisionSlug));

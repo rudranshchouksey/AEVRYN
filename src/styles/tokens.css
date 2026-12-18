@@ -186,6 +186,28 @@
   color-scheme: light;
 }
 
+/* Persimmon surface — Creative & Advertising's poster ground.
+   Ink on Persimmon 5.6:1. Violet on Persimmon fails contrast, so the
+   accent becomes Ink (filled buttons: Ivory on Ink 15.6:1). */
+.surface-persimmon {
+  --canvas: var(--color-persimmon);
+  --surface: color-mix(in oklab, var(--color-persimmon) 82%, var(--color-ivory));
+  --fg: var(--color-ink);
+  --fg-muted: color-mix(in oklab, var(--color-ink) 82%, var(--color-persimmon));
+  --line: color-mix(in oklab, var(--color-ink) 22%, transparent);
+  --line-strong: color-mix(in oklab, var(--color-ink) 50%, transparent);
+  --accent: var(--color-ink);
+  --accent-fg: var(--color-ivory);
+  --link: var(--color-ink);
+  --emphasis: var(--color-ink);
+  --highlight: var(--color-ivory);
+  --creative: var(--color-ink);
+  --focus: var(--color-ink);
+  --selection-bg: var(--color-ink);
+  --selection-fg: var(--color-ivory);
+  color-scheme: light;
+}
+
 /* Expose semantic roles as Tailwind utilities: bg-canvas, text-fg, border-line… */
 @theme inline {
   --color-canvas: var(--canvas);

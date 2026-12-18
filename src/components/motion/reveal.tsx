@@ -3,7 +3,7 @@
 import { motion, type Variants } from "framer-motion";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { Children, Fragment, type ReactNode } from "react";
-import { clipUp, ease, fade, fadeUp, maskUp, revealViewport, stagger, staggerContainer, withDelay } from "@/lib/motion";
+import { clipUp, ease, fade, fadeUp, maskUp, revealViewport, revealViewportList, stagger, staggerContainer, withDelay } from "@/lib/motion";
 
 /*
  * Scroll-reveal primitives. Every element carries data-reveal so the
@@ -56,7 +56,7 @@ export function Stagger({
 }) {
   const Component = motion[as];
   return (
-    <Component data-reveal className={className} variants={staggerContainer(each, delay)} initial="hidden" whileInView="visible" viewport={revealViewport}>
+    <Component data-reveal className={className} variants={staggerContainer(each, delay)} initial="hidden" whileInView="visible" viewport={revealViewportList}>
       {children}
     </Component>
   );

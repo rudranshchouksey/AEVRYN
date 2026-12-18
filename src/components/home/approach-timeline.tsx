@@ -15,11 +15,12 @@ import { duration, ease } from "@/lib/motion";
  * a large numeral beside the headline turns to match — "where we are" at a
  * glance. Under reduced motion the line is full and nothing animates.
  */
-export function ApproachTimeline() {
+type Step = { readonly title: string; readonly body: string };
+
+export function ApproachTimeline({ steps = approach.steps }: { steps?: readonly Step[] } = {}) {
   const listRef = useRef<HTMLOListElement>(null);
   const reduce = useReducedMotionSafe();
   const [active, setActive] = useState(0);
-  const steps = approach.steps;
 
   const { scrollYProgress } = useScroll({ target: listRef, offset: ["start 0.6", "end 0.6"] });
   useMotionValueEvent(scrollYProgress, "change", (p) => {

@@ -34,6 +34,13 @@ export const transition = {
 /** Viewport trigger shared by all scroll reveals: fire once, a little before fully in view. */
 export const revealViewport = { once: true, amount: 0.25, margin: "0px 0px -8% 0px" } as const;
 
+/**
+ * Viewport trigger for staggered lists. A fraction of a TALL list may never be
+ * on screen at once (an 8-row index is ~900px), so lists start as soon as
+ * their first rows enter; the stagger then paces the rest.
+ */
+export const revealViewportList = { once: true, amount: 0.02, margin: "0px 0px -6% 0px" } as const;
+
 /* ── Variants ─────────────────────────────────────────────────────── */
 
 /** Fade + short rise. Under reduced motion only the fade remains. */

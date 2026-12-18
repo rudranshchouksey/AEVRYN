@@ -18,52 +18,52 @@ export type ServiceSummary = Division & {
 };
 
 const copy: Record<string, Omit<ServiceSummary, keyof Division>> = {
-  "technology-and-ai": {
+  "technology-ai": {
     intro: "Intelligence, built in — not bolted on.",
     summary:
-      "Websites, platforms, applications and AI-powered tools engineered around how people really work. We plan the architecture, write the code and make sure it holds up long after launch day.",
+      "Websites, platforms, applications and AI-powered tools engineered around how people really work — with ongoing support, maintenance and improvements after launch, scoped to each engagement.",
     motif: "signal",
   },
-  "product-design-and-experience": {
+  "product-design": {
     intro: "Every screen is a decision someone has to make.",
     summary:
       "Research, journeys, interfaces and prototypes that make complex products feel obvious. Designed with the people who will use them, and tested early enough for the findings to matter.",
     motif: "wireframe",
   },
-  "branding-and-brand-establishment": {
+  "branding": {
     intro: "A name is a promise. We help you keep it.",
     summary:
-      "Strategy, naming, identity systems, voice and guidelines — everything a new brand needs to stand up, and everything an established one needs to stand apart.",
+      "Positioning, naming, visual and verbal identity, guidelines and rollout — everything a new brand needs to stand up, and everything an established one needs to stand apart.",
     motif: "letterform",
   },
-  "creative-and-advertising": {
+  "creative-advertising": {
     intro: "Ideas that earn a second look.",
     summary:
       "Campaign concepts, art direction, copy and design for print, digital, outdoor and social — built around one clear idea and carried with consistency wherever it appears.",
     motif: "billboard",
   },
-  "digital-and-performance-marketing": {
+  "marketing-growth": {
     intro: "Attention, earned and accounted for.",
     summary:
       "Search, social, paid media, content and analytics planned as one system, so every channel has a job and every decision is informed by what the data actually says.",
     motif: "momentum",
   },
-  "media-and-content-production": {
+  "media-production": {
     intro: "Stories worth pressing play on.",
     summary:
-      "Photography, film, motion, audio and social content — from concept and script through production and post — shaped for the places your audience already spends its time.",
+      "Photography, film, motion and social content — with audio and podcasts through specialist partners — from concept and script to finished edit, shaped for where your audience already is.",
     motif: "frames",
   },
-  "talent-and-creator-partnerships": {
+  "talent-partnerships": {
     intro: "The right voice changes how a message lands.",
     summary:
-      "We connect brands with creators, influencers and specialist talent, then manage the collaboration end to end: briefs, agreements, production and relationships that outlast a single campaign.",
+      "We connect brands with creators, influencers and specialist talent — and represent creators too — coordinating briefs, partnership arrangements, content and relationships that outlast a single campaign.",
     motif: "voices",
   },
-  "business-launch-and-growth": {
+  "business-launch": {
     intro: "From first idea to first customer — and further.",
     summary:
-      "Go-to-market planning, launch strategy and the groundwork a new venture needs, followed by a steady partner while you find your footing and grow.",
+      "Positioning, identity, digital presence, go-to-market and launch campaigns — with the vendors and partners coordinated — followed by a steady partner while you find your footing and grow.",
     motif: "steps",
   },
 };

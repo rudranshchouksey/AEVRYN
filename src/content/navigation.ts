@@ -12,24 +12,28 @@ export type Division = {
   href: string;
 };
 
-const divisionNames = [
-  "Technology & AI",
-  "Product Design & Experience",
-  "Branding & Brand Establishment",
-  "Creative & Advertising",
-  "Digital & Performance Marketing",
-  "Media & Content Production",
-  "Talent & Creator Partnerships",
-  "Business Launch & Growth",
+/** Approved division names and their approved short URLs (Stage 4 decision). */
+const divisionList = [
+  { name: "Technology & AI", slug: "technology-ai" },
+  { name: "Product Design & Experience", slug: "product-design" },
+  { name: "Branding & Brand Establishment", slug: "branding" },
+  { name: "Creative & Advertising", slug: "creative-advertising" },
+  { name: "Digital & Performance Marketing", slug: "marketing-growth" },
+  { name: "Media & Content Production", slug: "media-production" },
+  { name: "Talent & Creator Partnerships", slug: "talent-partnerships" },
+  { name: "Business Launch & Growth", slug: "business-launch" },
 ] as const;
 
-const slugify = (s: string) =>
-  s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export type DivisionSlug = (typeof divisionList)[number]["slug"];
 
-export const divisions: readonly Division[] = divisionNames.map((name, i) => {
-  const slug = slugify(name);
-  return { index: i + 1, name, slug, href: `/services/${slug}` };
-});
+export const divisions: readonly Division[] = divisionList.map((d, i) => ({
+  index: i + 1,
+  name: d.name,
+  slug: d.slug,
+  href: `/services/${d.slug}`,
+}));
+
+export const divisionBySlug = (slug: string) => divisions.find((d) => d.slug === slug);
 
 export const primaryNav = [
   { label: "Home", href: "/" },

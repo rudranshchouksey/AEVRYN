@@ -36,14 +36,16 @@ export const capabilities = {
   headline: ["Many ways to make", "an idea"] as const,
   headlineEmphasis: "matter.",
   intro:
-    "Eight divisions, one team of record. Bring us a single brief or the whole journey — the disciplines you need arrive together, already talking to each other.",
+    "Hire one division or bring them together. We bring our team and specialist partners together around what the project needs — already talking to each other from day one.",
 } as const;
 
 export const work = {
   eyebrow: "Selected work",
   headline: ["Proof lives in", "what we"] as const,
   headlineEmphasis: "create.",
-  intro: "A selection of projects. Case studies, imagery and credits are being prepared and will be published here in full.",
+  /** Shown while no project is approved for public use. */
+  pending: "Case studies are taking shape. More of our work will be revealed soon.",
+  intro: "A selection of projects, with case studies, imagery and credits.",
 } as const;
 
 export const approach = {

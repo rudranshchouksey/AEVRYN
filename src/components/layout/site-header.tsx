@@ -48,8 +48,9 @@ export function SiteHeader() {
         onFocusCapture={() => setHidden(false)}
         animate={{ y: hidden ? "-100%" : "0%" }}
         transition={transition.base}
+        data-scrolled={scrolled || undefined}
         className={cn(
-          "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-[var(--animate-duration-base)]",
+          "site-header fixed inset-x-0 top-0 z-50 border-b text-fg transition-[background-color,border-color,color] duration-[var(--animate-duration-base)]",
           scrolled ? "border-line bg-canvas" : "border-transparent bg-transparent",
         )}
       >

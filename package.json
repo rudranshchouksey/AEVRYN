@@ -9,8 +9,9 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "audit:brand": "node scripts/audit-brand.mjs",
-    "postbuild": "node scripts/verify-build-tokens.mjs",
-    "lint": "eslint ."
+    "postbuild": "node scripts/verify-build-tokens.mjs && node scripts/verify-unpublished.mjs",
+    "lint": "eslint .",
+    "content:pending": "node scripts/list-pending-content.mjs"
   },
   "dependencies": {
     "framer-motion": "15.0.3",
