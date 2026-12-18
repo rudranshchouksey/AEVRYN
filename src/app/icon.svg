@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- TEMPORARY neutral favicon. Not a logo. Replace with the approved
+       AEVRYN symbol once production artwork is supplied. -->
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="#211B27" stroke="#F4F0E8" stroke-width="1.5"/>
+  <rect x="9" y="20" width="14" height="2" rx="1" fill="#C9B8E8"/>
+</svg>
