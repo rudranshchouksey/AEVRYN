@@ -39,7 +39,7 @@ export function MediaPlaceholder({
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 opacity-70 [background-image:repeating-linear-gradient(135deg,var(--line)_0_1px,transparent_1px_14px)]"
+        className="absolute inset-0 -z-10 opacity-70 bg-[repeating-linear-gradient(135deg,var(--line)_0_1px,transparent_1px_14px)]"
       />
       <div aria-hidden="true" className={cn("absolute flex flex-col gap-1", compact ? "inset-x-3 bottom-3" : "inset-x-5 bottom-5")}>
         <span className="eyebrow">{kind} placeholder</span>

@@ -19,9 +19,12 @@ export function ChannelScore({ channels }: { channels: readonly Channel[] }) {
   const current = active === null ? null : channels[active];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
-      <div className="overflow-x-auto lg:col-span-8">
-        <table className="w-full min-w-[34rem] border-collapse text-left">
+    // On phones the table scrolls inside its own focusable region. The
+    // enclosing Chapter clips horizontal overflow (see chapter.tsx) so the
+    // table's 34rem minimum can't widen the mobile layout viewport.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-12 lg:gap-6">
+      <div role="region" aria-label="Channel score — scroll horizontally" tabIndex={0} className="min-w-0 overflow-x-auto lg:col-span-8">
+        <table className="w-full min-w-[44rem] border-collapse text-left">
           <caption className="sr-only">Where each marketing channel usually plays a part in the customer journey</caption>
           <thead>
             <tr>
@@ -29,7 +32,7 @@ export function ChannelScore({ channels }: { channels: readonly Channel[] }) {
                 Channel
               </th>
               {stages.map((s) => (
-                <th key={s} scope="col" className="eyebrow pb-4 text-center font-normal text-fg-muted">
+                <th key={s} scope="col" className="eyebrow px-2 pb-4 text-center font-normal tracking-[0.14em] text-fg-muted">
                   {s}
                 </th>
               ))}
@@ -73,6 +76,11 @@ export function ChannelScore({ channels }: { channels: readonly Channel[] }) {
           </tbody>
         </table>
       </div>
+      {/* Touch screens only see the first stage at once — say so. (Screen
+          readers already hear "scroll horizontally" from the region label.) */}
+      <p aria-hidden="true" className="-mt-6 flex items-center gap-2 text-small text-fg-muted lg:hidden">
+        Swipe sideways to see every stage <span className="text-creative">→</span>
+      </p>
       <div className="lg:col-span-3 lg:col-start-10" aria-live="polite">
         <p className="eyebrow text-fg-muted">{current ? current.title : "Choose a channel"}</p>
         <p className="mt-4 font-display text-display-sm">{current ? current.body : "Each channel has a job. Together they cover the whole journey — and analytics listens to all of it."}</p>

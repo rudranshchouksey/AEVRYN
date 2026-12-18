@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 
@@ -22,8 +22,23 @@ function Step({ i, p, last }: { i: number; p: MotionValue<number>; last: boolean
 export function LaunchCountdown() {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotionSafe();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "end 0.3"] });
-  const p = useTransform(scrollYProgress, (v) => (reduce ? 1 : Math.min(1, Math.max(0, v))));
+  // Start at T – 90 on load wherever the visual sits (an element offset
+  // would begin part-way through when it's already on screen), and reach
+  // T – 0 over the next ~70% of a viewport of scrolling.
+  const range = useRef({ start: 0, span: 600 });
+  useEffect(() => {
+    const measure = () => {
+      const el = ref.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      range.current = { start: Math.max(0, top - window.innerHeight * 0.8), span: window.innerHeight * 0.7 };
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+  const { scrollY } = useScroll();
+  const p = useTransform(scrollY, (y) => (reduce ? 1 : Math.min(1, Math.max(0, (y - range.current.start) / range.current.span))));
   const flag = useTransform(p, [0.85, 1], [0, 1]);
   const [t, setT] = useState(90);
   useMotionValueEvent(p, "change", (v) => setT(Math.round(90 - 90 * v)));

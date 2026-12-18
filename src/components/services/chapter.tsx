@@ -44,7 +44,10 @@ export function Chapter({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={cn(grounds[ground], rule && "border-t border-line")}>
+    // overflow-x: clip (not hidden): wide inner content — e.g. a scrollable
+    // table — can't widen the mobile layout viewport, while sticky children
+    // keep working because clip doesn't create a scroll container.
+    <section aria-labelledby={id} className={cn(grounds[ground], "overflow-x-clip", rule && "border-t border-line")}>
       <div className={cn("container-site py-section", className)}>
         <SectionHeading id={id} eyebrow={eyebrow} lines={lines} emphasis={emphasis} intro={intro} size={size} className={headerClassName} />
         <div className="mt-section-sm">{children}</div>
