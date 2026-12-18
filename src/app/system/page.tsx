@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
+import { Reveal, RevealLines, RevealWords, Stagger, StaggerItem } from "@/components/motion/reveal";
+import { Wordmark } from "@/components/brand/wordmark";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/text-link";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { brand, taglineParts } from "@/content/brand";
+import { divisions, pad } from "@/content/navigation";
 
 /**
  * Internal design-system reference. Not linked from the site, not indexed.
@@ -36,11 +42,11 @@ function ThemeSpecimen({ surface, label }: { surface: "surface-ivory" | "surface
         {made} <span className="emphasis">{seen}</span>
       </h3>
       <p className="mt-4 max-w-prose text-fg-muted">
-        Supporting copy sits in the muted role. <a className="text-link underline underline-offset-4" href="#top">Inline links</a> use the link role.
+        Supporting copy sits in the muted role. <a className="text-link underline underline-offset-4" href="#colour">Inline links</a> use the link role.
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
-        <button className="rounded-pill bg-accent px-6 py-3 text-small font-medium text-accent-fg">Primary action</button>
-        <button className="rounded-pill border border-line-strong px-6 py-3 text-small font-medium">Secondary</button>
+        <Button>Primary action</Button>
+        <Button variant="secondary">Secondary</Button>
       </div>
       <div className="mt-8 flex gap-2" aria-hidden>
         <span className="h-2 w-16 rounded-pill bg-highlight" />
@@ -52,7 +58,7 @@ function ThemeSpecimen({ surface, label }: { surface: "surface-ivory" | "surface
 
 export default function SystemPage() {
   return (
-    <main id="top" className="container-site py-section-sm">
+    <div className="container-site pt-32 pb-section-sm lg:pt-40">
       <p className="eyebrow text-fg-muted">{brand.name} · Internal reference</p>
       <h1 className="mt-4 text-display-lg">Design system</h1>
 
@@ -85,6 +91,79 @@ export default function SystemPage() {
         </div>
       </section>
 
+
+      <section aria-labelledby="components" className="mt-section-sm">
+        <h2 id="components" className="text-display-sm">Global components</h2>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <div className="rounded-md border border-line p-6 sm:p-10">
+            <p className="eyebrow text-fg-muted">Logo placeholder — DM Sans, not final artwork</p>
+            <div className="mt-6 flex flex-wrap items-center gap-8">
+              <Wordmark size="sm" />
+              <Wordmark />
+              <Wordmark size="lg" />
+            </div>
+          </div>
+          <div className="rounded-md border border-line p-6 sm:p-10">
+            <p className="eyebrow text-fg-muted">Theme</p>
+            <div className="mt-6 flex flex-wrap items-center gap-6">
+              <ThemeToggle />
+              <ThemeToggle showLabel />
+            </div>
+          </div>
+          <div className="rounded-md border border-line p-6 sm:p-10">
+            <p className="eyebrow text-fg-muted">Buttons — hover or focus to see the sweep</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <ButtonLink href="#components">Start a project</ButtonLink>
+              <ButtonLink href="#components" variant="secondary">Explore services</ButtonLink>
+              <ButtonLink href="#components" size="lg">Large</ButtonLink>
+              <Button disabled>Disabled</Button>
+            </div>
+          </div>
+          <div className="rounded-md border border-line p-6 sm:p-10">
+            <p className="eyebrow text-fg-muted">Text links</p>
+            <p className="mt-6 max-w-prose">
+              Body copy with an <TextLink href="#components">inline link</TextLink> and a{" "}
+              <TextLink href="#components" icon>standalone link</TextLink>.
+            </p>
+            <p className="mt-3"><TextLink href="#components" tone="inherit">Inherited tone (nav, footer)</TextLink></p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="motion" className="mt-section-sm">
+        <h2 id="motion" className="text-display-sm">Motion</h2>
+        <p className="mt-2 text-fg-muted">Scroll to trigger. With reduced motion enabled, only fades remain.</p>
+        <div className="mt-10 space-y-16 border-t border-line pt-10">
+          <div>
+            <p className="eyebrow text-fg-muted">RevealWords</p>
+            <RevealWords as="p" className="mt-4 font-display text-display-md max-w-[18ch]" text="Every idea deserves an audience." />
+          </div>
+          <div>
+            <p className="eyebrow text-fg-muted">RevealLines — with emphasis</p>
+            <RevealLines as="p" className="mt-4 font-display text-display-lg">
+              <>{taglineParts[0]}</>
+              <><span className="emphasis">{taglineParts[1]}</span></>
+            </RevealLines>
+          </div>
+          <div>
+            <p className="eyebrow text-fg-muted">Stagger</p>
+            <Stagger as="ol" className="mt-4 grid gap-x-8 sm:grid-cols-2">
+              {divisions.map((d) => (
+                <StaggerItem as="li" key={d.slug} className="flex items-baseline gap-4 border-b border-line py-3">
+                  <span className="eyebrow tabular-nums text-fg-muted">{pad(d.index)}</span>
+                  <span>{d.name}</span>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+          <Reveal>
+            <p className="eyebrow text-fg-muted">Reveal</p>
+            <p className="mt-4 max-w-prose text-lede">A paragraph that fades and rises once as it enters the viewport.</p>
+          </Reveal>
+        </div>
+      </section>
+
       <section aria-labelledby="type" className="mt-section-sm">
         <h2 id="type" className="text-display-sm">Typography</h2>
         <p className="mt-2 text-fg-muted">Fraunces for display · DM Sans for interface and body.</p>
@@ -109,6 +188,6 @@ export default function SystemPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

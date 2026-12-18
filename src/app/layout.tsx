@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
 import { Providers } from "@/components/providers/providers";
 import { themeInitScript } from "@/components/providers/theme-provider";
 import { brand } from "@/content/brand";
@@ -22,20 +24,39 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
+
+/** Without JavaScript, scroll reveals would stay hidden — force them visible. */
+const noJsReveal = "[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${dmSans.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${fraunces.variable} ${dmSans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <noscript>
+          <style>{noJsReveal}</style>
+        </noscript>
       </head>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {/* #site-root is made inert while the full-screen menu (portalled to <body>) is open. */}
+          <div id="site-root" className="flex min-h-dvh flex-col">
+            <span id="top" />
+            <a
+              href="#main"
+              className="sr-only-focusable fixed left-4 top-4 z-[200] rounded-pill bg-accent px-5 py-3 text-small font-medium text-accent-fg"
+            >
+              Skip to content
+            </a>
+            <SiteHeader />
+            <main id="main" tabIndex={-1} className="flex-1 outline-none">
+              {children}
+            </main>
+            <SiteFooter />
+          </div>
+        </Providers>
       </body>
     </html>
   );

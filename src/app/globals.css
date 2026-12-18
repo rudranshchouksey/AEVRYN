@@ -78,8 +78,12 @@
 
   /* Warm paper grain: luminance-only noise (alpha mask, multiplied), so it
      adds texture to Ivory and depth to Ink without introducing a new hue. */
-  .paper {
+  /* :where() = zero specificity, so positioning utilities (absolute, fixed)
+     on the same element always win. The grain only needs *a* containing block. */
+  :where(.paper) {
     position: relative;
+  }
+  .paper {
     isolation: isolate;
   }
   .paper::before {
@@ -88,9 +92,31 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.06;
+    opacity: 0.028; /* texture only — must not visibly shift Ivory's hue */
     mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Full-screen menu: character roll on hover/focus (adapted from 21st #27229).
+     Each glyph carries a text-shadow copy 1.2em below; hovering lifts the
+     glyph out of its mask and the copy rolls into place, staggered. */
+  .menu-roll-char {
+    text-shadow: 0 1.2em currentColor;
+    transition: transform 520ms cubic-bezier(0.625, 0.05, 0, 1);
+  }
+  .menu-roll:hover .menu-roll-char,
+  .menu-roll:focus-visible .menu-roll-char {
+    transform: translateY(-1.2em);
+  }
+
+  /* Hovering one index entry quietly recedes the others. Pointer devices only. */
+  .menu-item {
+    transition: opacity var(--animate-duration-base) var(--ease-cinematic);
+  }
+  @media (hover: hover) {
+    .menu-list:hover .menu-item:not(:hover) {
+      opacity: 0.4;
+    }
   }
 
   .sr-only-focusable:not(:focus-visible) {
