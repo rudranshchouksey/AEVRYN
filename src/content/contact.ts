@@ -1,0 +1,48 @@
+import { divisions } from "./navigation";
+
+/**
+ * /contact content. Stage 5 decisions:
+ *  - Preview mode: no backend. Exact notice below; never a fake success.
+ *  - No email, phone, address or social profiles.
+ *  - Project type = the eight divisions + "Something else / Not sure".
+ *  - No budget field. Timing and company optional. Country/region required.
+ */
+export const contact = {
+  meta: {
+    title: "Contact",
+    description: "Start a project with AEVRYN — tell us about the idea and the disciplines it may need.",
+  },
+  opening: {
+    eyebrow: "Start a project",
+    headline: ["Have an idea that", "deserves to be"],
+    emphasis: "seen?",
+    standfirst: "Tell us about it. A few short steps — it only takes a few minutes, and you can review everything before you finish.",
+  },
+  /** Exact, approved wording — characters as supplied (straight apostrophes). */
+  previewNotice: "Online enquiries aren't connected yet — nothing will be sent.",
+  /** Exact, approved wording — characters as supplied (straight apostrophes). */
+  whatHappensNext:
+    "We'll review the details of your enquiry to understand your goals, the scope of your project and the disciplines it may need. From there, we'll work out the right way to move forward.",
+  steps: ["Project", "Disciplines", "The idea", "Your details", "Review"] as const,
+  projectTypes: [
+    ...divisions.map((d) => ({ value: d.slug, label: d.name })),
+    { value: "not-sure", label: "Something else / Not sure" },
+  ],
+  fields: {
+    projectType: { label: "What would you like help with?", hint: "Choose the closest fit — you can add more disciplines next." },
+    divisions: { label: "Which disciplines might it need?", hint: "Choose any that apply. Not sure? Leave it — we’ll help you work it out." },
+    description: { label: "Tell us about the idea", hint: "What are you trying to achieve, and for whom? A few sentences is plenty.", min: 30, max: 4000 },
+    timing: { label: "Any timing in mind?", hint: "Optional — for example a launch date or season." },
+    name: { label: "Your name" },
+    email: { label: "Email address" },
+    company: { label: "Company or brand", hint: "Optional" },
+    country: { label: "Country or region" },
+  },
+  previewResult: {
+    title: "Nothing has been sent.",
+    body: "Online enquiries aren’t connected yet, so your details haven’t left this page. Copy your enquiry below to keep it — everything you wrote is included.",
+    copy: "Copy my enquiry",
+    copied: "Copied to your clipboard.",
+    copyFailed: "Couldn’t copy automatically — select the text below and copy it manually.",
+  },
+} as const;

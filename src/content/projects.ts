@@ -12,6 +12,16 @@
  * in the generated site (scripts/verify-unpublished.mjs).
  */
 
+/** Approved case-study content. Every field renders only if present AND the project is approved. */
+export type CaseStudy = {
+  challenge?: string;
+  approach?: string;
+  craft?: string;
+  outcome?: string;
+  gallery?: readonly { src: string; alt: string }[];
+  credits?: readonly { role: string; name: string }[];
+};
+
 export type Project = {
   name: string;
   slug: string;
@@ -28,6 +38,8 @@ export type Project = {
   publicUseConfirmed: boolean;
   /** Divisions involved (approved), for service-page "Related work". */
   divisions: readonly string[];
+  /** Approved case study. A /work/[slug] page exists only when this is set and the project is approved. */
+  caseStudy?: CaseStudy;
 };
 
 const names = ["EARO AI", "Script Assist", "Dr. Reddy's", "TeamSync AI", "Archverse", "Pfizer", "EirGrid"] as const;
@@ -43,6 +55,9 @@ export const projects: readonly Project[] = names.map((name, i) => {
 
 /** The ONLY project list public pages may use. */
 export const publicProjects: readonly Project[] = projects.filter((p) => p.publicUseConfirmed);
+
+/** Approved projects that also have an approved case study → /work/[slug] routes. */
+export const publicCaseStudies: readonly Project[] = publicProjects.filter((p) => !!p.caseStudy);
 
 /** Approved projects tagged with a division (service-page "Related work"). */
 export const publicProjectsFor = (divisionSlug: string) => publicProjects.filter((p) => p.divisions.includes(divisionSlug));
