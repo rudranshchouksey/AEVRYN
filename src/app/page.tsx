@@ -1,15 +1,26 @@
-import { brand, taglineParts } from "@/content/brand";
+import { Approach } from "@/components/home/approach";
+import { Capabilities } from "@/components/home/capabilities";
+import { Founders } from "@/components/home/founders";
+import { Hero } from "@/components/home/hero";
+import { Philosophy } from "@/components/home/philosophy";
+import { SelectedWork } from "@/components/home/selected-work";
+import { Invitation } from "@/components/sections/invitation";
 
-/** Stage 1 holding page — replaced by the cinematic homepage in Stage 3. */
+/**
+ * AEVRYN homepage — seven chapters:
+ * Arrival → Philosophy → Capabilities → Selected Work → Approach → Founders → Invitation.
+ * Rhythm of grounds: Ivory → Ink → Ivory → Ink → Ivory → Ivory → Lilac → (Ink footer).
+ */
 export default function Home() {
-  const [made, seen] = taglineParts;
   return (
-    <section className="paper container-site flex min-h-dvh flex-col justify-end py-section-sm">
-      <p className="eyebrow text-fg-muted">{brand.name} · Creative · Technology · Culture</p>
-      <h1 className="mt-6 max-w-[14ch] text-display-xl">
-        {made} <span className="emphasis">{seen}</span>
-      </h1>
-      <p className="mt-8 max-w-prose text-lede text-fg-muted">{brand.descriptor}</p>
-    </section>
+    <>
+      <Hero />
+      <Philosophy />
+      <Capabilities />
+      <SelectedWork />
+      <Approach />
+      <Founders />
+      <Invitation />
+    </>
   );
 }

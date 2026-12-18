@@ -1,15 +1,15 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { Children, type ReactNode } from "react";
+import { motion, type Variants } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
+import { Children, Fragment, type ReactNode } from "react";
 import { clipUp, ease, fade, fadeUp, maskUp, revealViewport, stagger, staggerContainer, withDelay } from "@/lib/motion";
-import { cn } from "@/lib/cn";
 
 /*
  * Scroll-reveal primitives. Every element carries data-reveal so the
  * <noscript> rule in the root layout can show content without JavaScript.
  * Reduced motion: MotionConfig strips transforms (fades remain); clip-path
- * wipes are skipped explicitly via useReducedMotion.
+ * wipes are skipped explicitly via useReducedMotionSafe (hydration-safe).
  */
 
 type Tag = "div" | "section" | "article" | "header" | "footer" | "li" | "ul" | "ol" | "p" | "span" | "figure";
@@ -83,8 +83,10 @@ export function RevealWords({
   className,
   delay = 0,
   immediate = false,
+  id,
 }: {
   text: string;
+  id?: string;
   as?: HeadingTag;
   className?: string;
   delay?: number;
@@ -95,7 +97,7 @@ export function RevealWords({
   const words = text.split(/\s+/).filter(Boolean);
   const trigger = immediate ? { animate: "visible" } : { whileInView: "visible", viewport: revealViewport };
   return (
-    <Component data-reveal className={className} variants={staggerContainer(stagger.words, delay)} initial="hidden" {...trigger}>
+    <Component id={id} data-reveal className={className} variants={staggerContainer(stagger.words, delay)} initial="hidden" {...trigger}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
         {words.map((word, i) => (
@@ -124,8 +126,10 @@ export function RevealLines({
   className,
   delay = 0,
   immediate = false,
+  id,
 }: {
   children: ReactNode;
+  id?: string;
   as?: HeadingTag;
   className?: string;
   delay?: number;
@@ -134,13 +138,17 @@ export function RevealLines({
   const Component = motion[as];
   const trigger = immediate ? { animate: "visible" } : { whileInView: "visible", viewport: revealViewport };
   return (
-    <Component data-reveal className={className} variants={staggerContainer(stagger.lines, delay)} initial="hidden" {...trigger}>
+    <Component id={id} data-reveal className={className} variants={staggerContainer(stagger.lines, delay)} initial="hidden" {...trigger}>
       {Children.map(children, (line, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
-          <motion.span data-reveal className="block" variants={maskUp}>
-            {line}
-          </motion.span>
-        </span>
+        <Fragment key={i}>
+          {/* A real space between lines, so the accessible name reads "only the", not "onlythe". */}
+          {i > 0 && " "}
+          <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
+            <motion.span data-reveal className="block" variants={maskUp}>
+              {line}
+            </motion.span>
+          </span>
+        </Fragment>
       ))}
     </Component>
   );
@@ -155,19 +163,17 @@ const settle: Variants = {
 };
 
 export function ClipReveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   if (reduce) return <div className={className}>{children}</div>;
+  // The viewport trigger sits on an UNCLIPPED wrapper: Chrome's
+  // IntersectionObserver treats an element's own clip-path as visibility,
+  // so a box starting at inset(100%) would never report itself in view.
   return (
-    <motion.div
-      data-reveal
-      className={cn("overflow-hidden", className)}
-      variants={withDelay(clipUp, delay)}
-      initial="hidden"
-      whileInView="visible"
-      viewport={revealViewport}
-    >
-      <motion.div className="h-full w-full" variants={withDelay(settle, delay)}>
-        {children}
+    <motion.div data-reveal className={className} initial="hidden" whileInView="visible" viewport={revealViewport}>
+      <motion.div data-reveal className="h-full w-full overflow-hidden rounded-[inherit]" variants={withDelay(clipUp, delay)}>
+        <motion.div className="h-full w-full" variants={withDelay(settle, delay)}>
+          {children}
+        </motion.div>
       </motion.div>
     </motion.div>
   );

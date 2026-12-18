@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
-import { Reveal, RevealLines } from "@/components/motion/reveal";
-import { ButtonLink } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
 import { brand, taglineParts } from "@/content/brand";
 import { divisions, primaryNav } from "@/content/navigation";
 
 /**
- * Site footer. Always an Ink surface — the cinematic close to every page.
- * In dark theme a hairline separates it from the Ink canvas above.
+ * Site footer. Always an Ink surface. Pages end with <Invitation /> (the
+ * closing statement + CTA) directly above it; the footer itself is the index.
  *
  * Contact email, location and social links are intentionally absent until
  * approved details are supplied (Stage 7 blocker).
@@ -20,23 +18,8 @@ export function SiteFooter() {
   return (
     <footer className="surface-ink paper border-t border-line bg-canvas text-fg">
       <div className="container-site">
-        {/* Closing statement */}
-        <div className="grid gap-10 py-section-sm lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <RevealLines as="p" className="font-display text-display-lg max-w-[16ch]">
-            <>Have an idea that</>
-            <>
-              deserves to be <span className="emphasis">seen?</span>
-            </>
-          </RevealLines>
-          <Reveal delay={0.2}>
-            <ButtonLink href="/contact" size="lg">
-              Start a conversation
-            </ButtonLink>
-          </Reveal>
-        </div>
-
         {/* Index */}
-        <div className="grid gap-12 border-t border-line py-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_1.4fr] lg:gap-16">
+        <div className="grid gap-12 pt-section-sm pb-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_1.4fr] lg:gap-16">
           <div className="sm:col-span-2 lg:col-span-1">
             <Link href="/" aria-label={`${brand.name} — home`} className="-m-2 inline-block p-2">
               <Wordmark size="lg" />

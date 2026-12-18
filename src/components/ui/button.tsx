@@ -6,7 +6,7 @@ import { ArrowRight } from "./icons";
 /*
  * Buttons. Hover/focus is a fill that sweeps up from the baseline — an
  * editorial "ink rising" gesture rather than a colour fade.
- *   primary   Violet → Lilac sweep, label turns Ink   (both themes, ≥4.9:1 at rest, 9:1 on hover)
+ *   primary   Violet → highlight sweep (Lilac; Ivory on Lilac surfaces), label turns Ink
  *   secondary Outline → foreground sweep, label inverts
  * Pure CSS (server-renderable). Under reduced motion the global rule makes the
  * sweep instant — the colour change remains, the movement does not.
@@ -21,7 +21,7 @@ const root =
   "disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<Variant, { base: string; sweep: string; hoverText: string }> = {
-  primary: { base: "bg-accent text-accent-fg", sweep: "bg-lilac", hoverText: "group-hover/btn:text-ink group-focus-visible/btn:text-ink" },
+  primary: { base: "bg-accent text-accent-fg", sweep: "bg-highlight", hoverText: "group-hover/btn:text-ink group-focus-visible/btn:text-ink" },
   secondary: { base: "border border-line-strong text-fg", sweep: "bg-fg", hoverText: "group-hover/btn:text-canvas group-focus-visible/btn:text-canvas" },
 };
 

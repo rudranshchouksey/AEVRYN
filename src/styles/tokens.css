@@ -116,6 +116,17 @@
   color-scheme: light;
 }
 
+/* Ink "bands" (art-directed Ink sections). Defined on the page theme only —
+   .surface-* scopes never override it — so in dark theme an Ink section is
+   lifted slightly instead of disappearing into the Ink canvas. */
+:root,
+[data-theme="light"] {
+  --band: var(--color-ink);
+}
+[data-theme="dark"] {
+  --band: color-mix(in oklab, var(--color-ink) 90%, var(--color-ivory));
+}
+
 [data-theme="dark"],
 .surface-ink {
   --canvas: var(--color-ink);
@@ -148,8 +159,31 @@
     --link: var(--color-lilac);
     --emphasis: var(--color-lilac);
     --focus: var(--color-lilac);
+    --band: color-mix(in oklab, var(--color-ink) 90%, var(--color-ivory));
     color-scheme: dark;
   }
+}
+
+/* Lilac surface — the brand board's "On Lilac" application.
+   Ink on Lilac 9.2:1. Violet text on Lilac is only 3.1:1, so links and
+   emphasis go to Ink here; Violet stays for filled buttons (non-text 3:1 ✓). */
+.surface-lilac {
+  --canvas: var(--color-lilac);
+  --surface: color-mix(in oklab, var(--color-lilac) 80%, var(--color-ivory));
+  --fg: var(--color-ink);
+  --fg-muted: color-mix(in oklab, var(--color-ink) 80%, var(--color-lilac));
+  --line: color-mix(in oklab, var(--color-ink) 18%, transparent);
+  --line-strong: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  --accent: var(--color-violet);
+  --accent-fg: var(--color-ivory);
+  --link: var(--color-ink);
+  --emphasis: var(--color-ink);
+  --highlight: var(--color-ivory);
+  --creative: var(--color-persimmon);
+  --focus: var(--color-ink);
+  --selection-bg: var(--color-ivory);
+  --selection-fg: var(--color-ink);
+  color-scheme: light;
 }
 
 /* Expose semantic roles as Tailwind utilities: bg-canvas, text-fg, border-line… */
@@ -167,4 +201,5 @@
   --color-highlight: var(--highlight);
   --color-creative: var(--creative);
   --color-focus: var(--focus);
+  --color-band: var(--band);
 }

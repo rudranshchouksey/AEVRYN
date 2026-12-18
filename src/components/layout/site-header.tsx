@@ -59,10 +59,16 @@ export function SiteHeader() {
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-4 lg:gap-8">
-            <TextLink href="/contact" tone="inherit" className="hidden text-small font-medium md:inline-flex">
-              Start a project
-            </TextLink>
-            <ThemeToggle className="hidden sm:inline-flex" />
+            {/* Visibility lives on wrappers: these components set their own display,
+                which would override a "hidden" class passed in. */}
+            <span className="hidden md:block">
+              <TextLink href="/contact" tone="inherit" className="text-small font-medium">
+                Start a project
+              </TextLink>
+            </span>
+            <span className="hidden sm:block">
+              <ThemeToggle />
+            </span>
             <button
               type="button"
               onClick={() => setOpen(true)}
