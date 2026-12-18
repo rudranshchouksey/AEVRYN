@@ -6,9 +6,11 @@ import { themeInitScript } from "@/components/providers/theme-provider";
 import { brand } from "@/content/brand";
 import { brandColors } from "@/lib/brand-colors";
 import { dmSans, fraunces } from "@/lib/fonts";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: {
     default: `${brand.name} — ${brand.tagline}`,
     template: `%s — ${brand.name}`,

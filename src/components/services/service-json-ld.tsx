@@ -1,4 +1,5 @@
 import { brand } from "@/content/brand";
+import { absolute } from "@/lib/site";
 
 /**
  * Structured data for a service page: provider, name, area served. No
@@ -11,7 +12,7 @@ export function ServiceJsonLd({ name, description, path }: { name: string; descr
     name,
     description,
     serviceType: name,
-    url: path,
+    url: absolute(path),
     provider: { "@type": "Organization", name: brand.name, slogan: brand.tagline },
     areaServed: ["India", "Worldwide"],
   };

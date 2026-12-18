@@ -193,7 +193,8 @@
   --canvas: var(--color-persimmon);
   --surface: color-mix(in oklab, var(--color-persimmon) 82%, var(--color-ivory));
   --fg: var(--color-ink);
-  --fg-muted: color-mix(in oklab, var(--color-ink) 82%, var(--color-persimmon));
+  /* Muted text stays full Ink: any tint toward Persimmon drops below 4.5:1. */
+  --fg-muted: var(--color-ink);
   --line: color-mix(in oklab, var(--color-ink) 22%, transparent);
   --line-strong: color-mix(in oklab, var(--color-ink) 50%, transparent);
   --accent: var(--color-ink);

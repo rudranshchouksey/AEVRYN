@@ -9,6 +9,10 @@ const config = [
     // Stricter accessibility rules on top of Next's defaults.
     rules: {
       ...jsxA11y.flatConfigs.strict.rules,
+      // A horizontally scrollable region must be keyboard-focusable
+      // (axe: scrollable-region-focusable; WAI guidance: role="region" +
+      // tabIndex 0 + label). Allow exactly that pattern.
+      "jsx-a11y/no-noninteractive-tabindex": ["error", { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true }],
     },
   },
   { ignores: [".next/**", "node_modules/**", "next-env.d.ts"] },

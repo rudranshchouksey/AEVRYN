@@ -20,16 +20,15 @@ export function ServiceIndex({ label }: { label: string }) {
         <StaggerItem as="li" key={s.slug} className="menu-item border-b border-line">
           <Link
             href={s.href}
-            aria-label={`${s.name} — ${s.intro}`}
             className="group/idx grid items-center gap-x-6 gap-y-2 py-6 md:grid-cols-[3rem_minmax(0,1.4fr)_minmax(0,1fr)_7rem] md:py-7"
           >
             <span aria-hidden="true" className="eyebrow tabular-nums text-fg-muted">
               {pad(s.index)}
             </span>
-            <span aria-hidden="true" className="font-display text-[clamp(1.75rem,1rem+2.6vw,3.5rem)] leading-[1.05] tracking-[-0.02em] transition-[color,translate] duration-[var(--animate-duration-base)] ease-[var(--ease-cinematic)] group-hover/idx:translate-x-2 group-hover/idx:text-link group-focus-visible/idx:text-link">
+            <span className="font-display text-[clamp(1.75rem,1rem+2.6vw,3.5rem)] leading-[1.05] tracking-[-0.02em] transition-[color,translate] duration-[var(--animate-duration-base)] ease-[var(--ease-cinematic)] group-hover/idx:translate-x-2 group-hover/idx:text-link group-focus-visible/idx:text-link">
               {s.name}
             </span>
-            <span aria-hidden="true" className="max-w-[34ch] text-small text-fg-muted transition-opacity duration-[var(--animate-duration-base)] md:opacity-0 md:group-hover/idx:opacity-100 md:group-focus-visible/idx:opacity-100">
+            <span className="max-w-[34ch] text-small text-fg-muted transition-opacity duration-[var(--animate-duration-base)] md:opacity-0 md:group-hover/idx:opacity-100 md:group-focus-visible/idx:opacity-100">
               {s.intro}
             </span>
             <span aria-hidden="true" className="hidden items-center justify-end gap-3 md:flex">

@@ -93,7 +93,7 @@ function PinnedGallery({ header, children, label, className }: Props) {
 }
 
 function NativeGallery({ header, children, label, className }: Props) {
-  const scroller = useRef<HTMLUListElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
   const { scrollXProgress } = useScroll({ container: scroller });
 
@@ -109,15 +109,22 @@ function NativeGallery({ header, children, label, className }: Props) {
   return (
     <div className={cn("py-section-sm", className)}>
       <div className="container-site">{header}</div>
-      <ul
+      {/* The scroller is a focusable, labelled region so keyboard users can
+          reach it and scroll with the arrow keys even when the cards contain
+          no links (axe: scrollable-region-focusable). */}
+      <div
         ref={scroller}
-        aria-label={label}
-        className="mt-10 flex snap-x snap-mandatory items-end gap-4 overflow-x-auto overscroll-x-contain px-[var(--spacing-gutter)] pb-4 [scroll-padding-inline:var(--spacing-gutter)] [scrollbar-width:none] sm:gap-6 [&::-webkit-scrollbar]:hidden"
+        role="region"
+        aria-label={`${label} — scroll horizontally`}
+        tabIndex={0}
+        className="mt-10 overflow-x-auto overscroll-x-contain pb-4 [scroll-padding-inline:var(--spacing-gutter)] [scrollbar-width:none] focus-visible:outline-offset-[-2px] [&::-webkit-scrollbar]:hidden"
       >
-        {Children.map(children, (child) => (
-          <li className="shrink-0 snap-start">{child}</li>
-        ))}
-      </ul>
+        <ul aria-label={label} className="flex w-max snap-x snap-mandatory items-end gap-4 px-[var(--spacing-gutter)] sm:gap-6">
+          {Children.map(children, (child) => (
+            <li className="shrink-0 snap-start">{child}</li>
+          ))}
+        </ul>
+      </div>
       <div className="container-site mt-6 flex items-center gap-6">
         <div className="flex-1">
           <Progress value={scrollXProgress} />
