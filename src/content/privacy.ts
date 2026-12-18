@@ -9,14 +9,15 @@ export const privacy = {
   headline: "Privacy notice",
   status: "This privacy notice is awaiting approved legal content. It will be published here once finalised.",
   note: "Until then, AEVRYN’s online enquiry form remains in preview mode and does not send or store any information.",
+  /** Neutral topic labels only — no statement of what is or isn't collected or done. */
   sections: [
     "Who we are",
-    "Information we collect",
-    "How we use information",
+    "What information is involved",
+    "How information is used",
     "Sharing and processors",
     "Retention",
     "Your rights",
-    "Contact for privacy questions",
+    "Privacy contact",
     "Changes to this notice",
   ],
   placeholder: "Awaiting approved legal content.",

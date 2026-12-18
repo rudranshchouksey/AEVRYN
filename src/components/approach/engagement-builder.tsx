@@ -42,7 +42,7 @@ export function EngagementBuilder({ copy }: { copy: Copy }) {
                   )}
                 >
                   <input type="checkbox" className="sr-only" checked={on} onChange={() => toggle(s.slug)} />
-                  <span aria-hidden="true" className={cn("flex size-5 shrink-0 items-center justify-center rounded-sm border", on ? "border-canvas bg-canvas text-fg" : "border-line-strong")}>
+                  <span aria-hidden="true" className={cn("flex size-5 shrink-0 items-center justify-center rounded-sm border", on ? "border-canvas bg-canvas text-fg" : "border-fg-muted")}>
                     {on && (
                       <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M2 6.5 5 9l5-6" />

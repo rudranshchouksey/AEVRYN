@@ -69,6 +69,9 @@ export function SiteFooter() {
           </p>
           <div className="flex items-center gap-6">
             <span aria-hidden="true" className="h-px w-10 bg-creative" />
+            <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-fg">
+              Privacy
+            </Link>
             <a href="#top" className="inline-flex min-h-11 items-center hover:text-fg">
               Back to top
             </a>

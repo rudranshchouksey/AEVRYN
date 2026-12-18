@@ -36,6 +36,23 @@ Optional environment variable:
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL (e.g. the final domain) for metadata, sitemap and structured data. If unset, the Vercel production URL is used. |
 
+### Contact enquiries (preview mode)
+
+`/contact` ships in **preview mode**: the form validates and formats an
+enquiry in the browser, shows *"Online enquiries aren't connected yet — nothing
+will be sent."*, and lets the visitor copy what they wrote. No request is made.
+
+It becomes live only when **both** variables are set (server-side):
+
+| Variable | Purpose |
+|---|---|
+| `ENQUIRY_ENABLED` | Must be `true`. Keep unset until the privacy notice is finalised. |
+| `ENQUIRY_WEBHOOK_URL` | HTTPS endpoint receiving a JSON `POST` (Resend/Formspree/CRM/automation). |
+
+The server function (`src/app/contact/actions.ts`) re-validates everything,
+rejects honeypot submissions, and never reports success unless the endpoint
+returns a 2xx response.
+
 The build generates `robots.txt` and `sitemap.xml` (only routes that exist).
 `/system` is an internal design-system reference — excluded from search.
 
