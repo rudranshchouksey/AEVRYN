@@ -14,9 +14,8 @@ export function Philosophy() {
         <RevealLines as="h2" id="philosophy-title" className="mt-6 max-w-[16ch] text-display-xl">
           <>{a}</>
           <>{b}</>
-          <>
-            {c} <span className="emphasis">{philosophy.headlineEmphasis}</span>
-          </>
+          <>{c}</>
+          <span className="emphasis">{philosophy.headlineEmphasis}</span>
         </RevealLines>
 
         <div className="mt-section-sm grid gap-14 lg:grid-cols-12 lg:gap-6">

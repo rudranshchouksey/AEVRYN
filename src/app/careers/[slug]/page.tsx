@@ -9,18 +9,18 @@ import { employmentLabel, openRoles, roleBySlug } from "@/content/careers/roles"
 import { divisionBySlug } from "@/content/navigation";
 import { pageMetadata } from "@/lib/metadata";
 
-/** Only approved, open roles have a page; anything else is a 404. */
+/** Only approved, open roles have a page, and only once Careers itself is approved; anything else is a 404. */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return openRoles.map((r) => ({ slug: r.slug }));
+  return isApproved("careers") ? openRoles.map((r) => ({ slug: r.slug })) : [];
 }
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = roleBySlug((await params).slug);
-  return r ? pageMetadata({ title: `${r.title} — Careers`, description: r.summary, path: `/careers/${r.slug}`, share: "careers", index: isApproved("careers") }) : {};
+  return r ? pageMetadata({ title: `${r.title} — Careers`, description: r.summary, path: `/careers/${r.slug}`, share: "careers" }) : {};
 }
 
 const date = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

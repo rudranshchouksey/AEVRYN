@@ -94,7 +94,10 @@
     pointer-events: none;
     opacity: 0.028; /* texture only — must not visibly shift Ivory's hue */
     mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    /* A mask, not a background image: the same pixels, but browsers no longer
+       mistake the grain for the page's main picture when timing the load. */
+    background-color: black;
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 
   /* Transparent header over a dark opening. A page whose opening section
@@ -137,6 +140,46 @@
     .menu-list:hover .menu-item:not(:hover) {
       opacity: 0.4;
     }
+  }
+
+  /* ── Header and route entrance ───────────────────────────────────── */
+  .site-header {
+    transition:
+      translate var(--animate-duration-base) var(--ease-cinematic),
+      background-color var(--animate-duration-base) ease,
+      border-color var(--animate-duration-base) ease,
+      color var(--animate-duration-base) ease;
+  }
+  .site-header[data-retreated] {
+    translate: 0 -100%;
+  }
+  .page-enter {
+    animation: page-enter var(--animate-duration-base) var(--ease-editorial) backwards;
+  }
+
+  /* ── Scroll reveals ───────────────────────────────────────────────
+     Set up by src/components/motion/reveal.tsx; data-shown is added by
+     reveal-observer.tsx when the element comes into view. */
+  [data-reveal="up"]:not([data-shown]) { opacity: 0; transform: translateY(24px); }
+  [data-reveal="fade"]:not([data-shown]) { opacity: 0; }
+  [data-reveal="mask"]:not([data-shown]) { transform: translateY(110%); }
+  [data-reveal="clip"]:not([data-shown]) { clip-path: inset(100% 0 0 0); }
+  [data-reveal="settle"]:not([data-shown]) { transform: scale(1.12); }
+  [data-reveal="up"][data-shown],
+  [data-reveal="fade"][data-shown],
+  [data-reveal="mask"][data-shown] {
+    transition: opacity var(--reveal-time) var(--reveal-ease) var(--reveal-delay, 0s), transform var(--reveal-time) var(--reveal-ease) var(--reveal-delay, 0s);
+  }
+  [data-reveal="clip"][data-shown] {
+    clip-path: inset(0);
+    transition: clip-path var(--reveal-wipe) var(--reveal-wipe-ease) var(--reveal-delay, 0s);
+  }
+  [data-reveal="settle"][data-shown] {
+    transition: transform 1.6s var(--reveal-ease) var(--reveal-delay, 0s);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal]:not([data-shown]) { transform: none; clip-path: none; }
+    [data-reveal][data-shown] { transition-delay: 0s; }
   }
 
   /* ── Homepage hero entrance ───────────────────────────────────────
@@ -305,6 +348,7 @@
 @keyframes hero-rise {
   from { translate: 0 110%; }
 }
+@keyframes page-enter { from { opacity: 0; transform: translateY(12px); } }
 @keyframes hero-fade {
   from { opacity: 0; translate: 0 14px; }
 }

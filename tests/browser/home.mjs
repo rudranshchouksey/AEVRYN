@@ -191,7 +191,7 @@ for (const run of runs) {
       let el = img;
       while (el && !el.matches("article")) {
         const c = getComputedStyle(el).clipPath;
-        if (c !== "none" && !/^inset\(0%( 0%)*\)$/.test(c)) return c;
+        if (c !== "none" && !/^inset\(0(%|px)( 0(%|px))*\)$/.test(c)) return c;
         el = el.parentElement;
       }
       return "open";

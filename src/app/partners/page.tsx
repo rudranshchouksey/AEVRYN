@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { IntakeSection } from "@/components/intake/intake-section";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { Chapter } from "@/components/services/chapter";
@@ -9,10 +10,12 @@ import { pad } from "@/content/navigation";
 import { partnersPage as p } from "@/content/partners-page";
 import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata({ ...p.meta, path: "/partners", share: "partners", index: isApproved("partners") });
+// Unpublished: the 404 page supplies its own title and `noindex`, and no copy is exposed.
+export const metadata = isApproved("partners") ? pageMetadata({ ...p.meta, path: "/partners", share: "partners" }) : {};
 
-/** /partners — for specialists. Creators are pointed to the Talent division. Not indexed until the copy is approved. */
+/** /partners — for specialists. Creators are pointed to the Talent division. 404 until the copy is approved in src/content/approvals.ts. */
 export default function PartnersPage() {
+  if (!isApproved("partners")) notFound();
   return (
     <>
       <section aria-labelledby="page-title" className="paper relative overflow-x-clip">

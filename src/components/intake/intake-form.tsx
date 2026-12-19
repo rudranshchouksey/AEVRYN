@@ -4,7 +4,7 @@ import { useCallback, useRef, useState, type FormEvent, type MouseEvent } from "
 import { submitIntake } from "@/app/intake-actions";
 import { ChoiceCard, ErrorText, TextArea, TextField } from "@/components/contact/fields";
 import { Button } from "@/components/ui/button";
-import { intakeForms, type IntakeField, type IntakeKind } from "@/content/intake-forms";
+import type { IntakeField, IntakeFormContent, IntakeKind } from "@/content/intake-forms";
 import { cn } from "@/lib/cn";
 import { displayValue, emptyIntake, formatIntake, validateIntake, type IntakeErrors } from "@/lib/intake";
 
@@ -16,9 +16,8 @@ import { displayValue, emptyIntake, formatIntake, validateIntake, type IntakeErr
  */
 type Result = null | "preview" | "sent" | "failed" | "limited";
 
-export function IntakeForm({ kind, live, role }: { kind: IntakeKind; live: boolean; role?: { slug: string; title: string } }) {
-  const c = intakeForms[kind];
-  const [values, setValues] = useState(() => emptyIntake(kind));
+export function IntakeForm({ kind, content: c, live, role }: { kind: IntakeKind; content: IntakeFormContent; live: boolean; role?: { slug: string; title: string } }) {
+  const [values, setValues] = useState(() => emptyIntake(c));
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<IntakeErrors>({});
   const [reviewing, setReviewing] = useState(false);
@@ -50,7 +49,7 @@ export function IntakeForm({ kind, live, role }: { kind: IntakeKind; live: boole
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (pending || result) return;
-    const errs = validateIntake(kind, values);
+    const errs = validateIntake(c, values);
     if (Object.keys(errs).length) return showErrors(errs);
     if (!reviewing) {
       setErrors({});
@@ -74,7 +73,7 @@ export function IntakeForm({ kind, live, role }: { kind: IntakeKind; live: boole
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(formatIntake(kind, values, role?.title));
+      await navigator.clipboard.writeText(formatIntake(c, values, role?.title));
       setCopyState("copied");
       return;
     } catch {
@@ -221,7 +220,7 @@ export function IntakeForm({ kind, live, role }: { kind: IntakeKind; live: boole
               <label htmlFor={`${kind}-text`} className="mt-6 block text-small font-medium">
                 Your {c.noun}
               </label>
-              <textarea id={`${kind}-text`} ref={textRef} readOnly rows={10} value={formatIntake(kind, values, role?.title)} className="mt-2 block w-full resize-y rounded-md border border-fg-muted bg-surface px-4 py-3 font-sans text-small leading-relaxed" />
+              <textarea id={`${kind}-text`} ref={textRef} readOnly rows={10} value={formatIntake(c, values, role?.title)} className="mt-2 block w-full resize-y rounded-md border border-fg-muted bg-surface px-4 py-3 font-sans text-small leading-relaxed" />
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Button onClick={copy}>{c.buttons.copy}</Button>
                 <Button variant="secondary" onClick={() => edit(c.fields[0])}>

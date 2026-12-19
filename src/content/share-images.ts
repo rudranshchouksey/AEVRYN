@@ -1,3 +1,4 @@
+import { isApproved } from "./approvals";
 import { servicePages } from "@/components/services/pages/registry";
 import { taglineParts } from "./brand";
 import { divisionBySlug } from "./navigation";
@@ -20,7 +21,8 @@ export const shareImages: Record<string, Share> = {
   work: { eyebrow: "Work", title: "Proof lives in what we", emphasis: "create." },
   insights: { eyebrow: "Insights", title: "Notes from the space between", emphasis: "disciplines." },
   contact: { eyebrow: "Contact", title: "Have an idea that deserves to be", emphasis: "seen?" },
-  careers: { eyebrow: "Careers", title: "Good work starts with good", emphasis: "people." },
-  partners: { eyebrow: "Partners", title: "Bring what you do", emphasis: "best." },
+  // Their headlines are unapproved copy too, so the images exist only once the pages do.
+  ...(isApproved("careers") && { careers: { eyebrow: "Careers", title: "Good work starts with good", emphasis: "people." } }),
+  ...(isApproved("partners") && { partners: { eyebrow: "Partners", title: "Bring what you do", emphasis: "best." } }),
   ...services,
 };

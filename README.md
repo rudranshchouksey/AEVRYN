@@ -39,7 +39,8 @@ Optional environment variable:
 
 ### Forms (preview mode)
 
-`/contact`, `/careers` and `/partners` ship in **preview mode**: the form
+`/contact` ships in **preview mode**, as will `/careers` and `/partners` once
+published: the form
 validates in the browser, says nothing will be sent, and lets the visitor copy
 what they wrote. No request is made.
 
@@ -50,8 +51,9 @@ are all in place. Settings are listed in `.env.example`; the steps are in
 
 ### Approvals and assets
 
-- `src/content/approvals.ts` publishes Privacy, Terms, Careers and Partners to
-  search engines and the sitemap. All are off until their content is approved
+- `src/content/approvals.ts` controls what is published. Until approved, Privacy
+  and Terms stay out of search engines and the sitemap, and Careers and Partners
+  answer 404 with no footer link. All four are off
 - `src/content/careers/roles.ts` holds job openings (none yet)
 - `src/content/media.ts` holds the logo and photos (none yet); see `docs/asset-guide.md`
 

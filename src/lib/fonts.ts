@@ -7,10 +7,19 @@ import { DM_Sans, Fraunces } from "next/font/google";
  */
 export const fraunces = Fraunces({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz", "SOFT"],
+  style: "normal",
+  axes: ["opsz"],
   display: "swap",
   variable: "--font-fraunces",
+});
+
+/** Same family. Only the italic emphasis uses the SOFT axis, so only the italic file carries it. */
+export const frauncesItalic = Fraunces({
+  subsets: ["latin"],
+  style: "italic",
+  axes: ["opsz", "SOFT"],
+  display: "swap",
+  variable: "--font-fraunces-italic",
 });
 
 export const dmSans = DM_Sans({

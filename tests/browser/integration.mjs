@@ -1,5 +1,5 @@
 // Stage 5e integration checks. Usage: node integration.mjs <baseUrl>
-import { launch, ROUTES, SERVICES as SVC } from "./shared.mjs";
+import { launch, ROUTES, SERVICES as SVC, UNAPPROVED, UNAPPROVED_COPY, UNPUBLISHED } from "./shared.mjs";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 const base = process.argv[2];
@@ -50,7 +50,8 @@ for (const r of ROUTES) {
     s: [...document.querySelectorAll("script[src],link[href]")].map((e) => e.src || e.href),
   }));
   check(`${r} → 200, titled, described`, res.status() === 200 && !!i.t && !!i.d, i.t);
-  check(`${r} robots ${r === "/privacy" ? "noindex" : "indexable"}`, /noindex/.test(i.robots) === (r === "/privacy"), i.robots || "(none)");
+  const hidden = UNAPPROVED.includes(r);
+  check(`${r} robots ${hidden ? "noindex" : "indexable"}`, /noindex/.test(i.robots) === hidden, i.robots || "(none)");
   (titles[i.t] ??= []).push(r);
   (descs[i.d] ??= []).push(r);
   i.s.forEach((x) => assets.add(x));
@@ -103,19 +104,19 @@ console.log("  destinations: " + internal.sort().join("  "));
 sect("sitemap and robots.txt");
 const sm = await (await ctx.request.get(base + "/sitemap.xml")).text();
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
-const want = ROUTES.filter((r) => r !== "/privacy");
+const want = ROUTES.filter((r) => !UNAPPROVED.includes(r));
 check("sitemap = exactly the 15 indexable routes", locs.length === 15 && want.every((w) => locs.includes(w)), `${locs.length} entries`);
-check("/privacy and /system absent", !locs.some((l) => /privacy|system/.test(l)));
+check("unapproved pages and /system absent", !locs.some((l) => [...UNAPPROVED, ...UNPUBLISHED, "/system"].some((p) => l === p || l.startsWith(`${p}/`))));
 check("no /work/* or /insights/* entries", !locs.some((l) => /^\/(work|insights)\/./.test(l)));
 const rb = await (await ctx.request.get(base + "/robots.txt")).text();
-check("robots.txt lets crawlers read /privacy's noindex", !/Disallow:.*privacy/i.test(rb) && /Disallow: \/system/.test(rb) && /Sitemap:/.test(rb), rb.replace(/\n+/g, " | "));
+check("robots.txt blocks nothing, so crawlers can read every noindex", !/Disallow: \S/.test(rb) && /Allow: \//.test(rb) && /Sitemap:/.test(rb), rb.replace(/\n+/g, " | "));
 const sysHtml = await (await ctx.request.get(base + "/system")).text();
 check("/system is noindex", /name="robots" content="noindex/.test(sysHtml));
 
 sect("client-side navigation: footer, menu, header");
 await page.goto(base + "/", { waitUntil: "load" });
 const foot = await page.evaluate(() => [...document.querySelectorAll("footer a")].map((a) => a.getAttribute("href")).filter((h) => h.startsWith("/")));
-check("footer has 6 studio + 8 service + privacy + home links", foot.length === 16, String(foot.length));
+check("footer has 6 studio + 8 service + privacy + terms + home links", foot.length === 17, String(foot.length));
 for (const h of foot) {
   await page.goto(base + (h === "/" ? "/about" : "/"), { waitUntil: "load" });
   await page.waitForTimeout(300);
@@ -218,6 +219,10 @@ for (const s of [...SLUGS, "dr-reddy-s", "Pfizer", "EARO%20AI"])
       String(r.status()),
     );
   }
+for (const s of ["designer", "open-application", "draft"]) {
+  const r = await ctx.request.get(`${base}/careers/${s}`);
+  check(`/careers/${s} → 404`, r.status() === 404, String(r.status()));
+}
 for (const s of ["hello-world", "design", "technology-ai", "studio-notes", "draft"]) {
   const r = await ctx.request.get(`${base}/insights/${s}`);
   check(`/insights/${s} → 404`, r.status() === 404, String(r.status()));
@@ -254,6 +259,25 @@ for (const f of ["/brand/references/aevryn-brand-board.jpeg", "/brand/references
   const r = await ctx.request.get(base + f);
   check(`${f} → 404`, r.status() === 404, String(r.status()));
 }
+
+sect("Careers and Partners are unpublished");
+for (const p of UNPUBLISHED) {
+  const res = await ctx.request.get(base + p);
+  const html = await res.text();
+  check(`${p} → 404, noindex, no unapproved copy`, res.status() === 404 && /name="robots" content="noindex/.test(html) && !UNAPPROVED_COPY.test(html), String(res.status()));
+  const rsc = await ctx.request.get(base + p, { headers: { RSC: "1" } });
+  check(`${p} data payload: no unapproved copy`, !UNAPPROVED_COPY.test(await rsc.text()), String(rsc.status()));
+  check(`${p} share image → 404`, (await ctx.request.get(`${base}/og${p}`)).status() === 404);
+  check(`${p} linked from no page`, ![...links.keys()].some((h) => h?.startsWith(p)));
+}
+const copyHits = [];
+for (const f of readdirSync(st, { recursive: true }))
+  if (/\.(js|css|json)$/.test(f)) {
+    const t = await (await ctx.request.get(`${base}/_next/static/${f.replace(/\\/g, "/")}`)).text();
+    if (UNAPPROVED_COPY.test(t)) copyHits.push(`${f}: ${t.match(UNAPPROVED_COPY)[0]}`);
+  }
+for (const [r, t] of Object.entries(bodies)) if (UNAPPROVED_COPY.test(t)) copyHits.push(`${r}: ${t.match(UNAPPROVED_COPY)[0]}`);
+check("unapproved copy is in no page and no public script", copyHits.length === 0, copyHits.slice(0, 6).join(" | "));
 
 sect("theme");
 await page.goto(base + "/", { waitUntil: "load" });

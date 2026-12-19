@@ -8,6 +8,7 @@ import { formsCoveredByPrivacy, isApproved, type FormKind } from "@/content/appr
  *   1. its own switch is "true"               e.g. ENQUIRY_ENABLED
  *   2. its destination is a valid https URL   e.g. ENQUIRY_WEBHOOK_URL
  *   3. the privacy notice is approved and covers this form (src/content/approvals.ts)
+ *      and, for Careers and Partners, the page itself is approved
  *   4. requests can be signed                 FORMS_SIGNING_SECRET
  *   5. rate limiting has shared storage       UPSTASH_REDIS_REST_URL + _TOKEN
  *   6. failures alert a person                FORMS_ALERT_WEBHOOK_URL
@@ -50,6 +51,7 @@ function inspect(kind: FormKind): { enabled: boolean; problems: string[]; config
   const problems = [
     target?.protocol !== "https:" && `${prefix}_WEBHOOK_URL must be an https URL`,
     !(isApproved("privacy") && formsCoveredByPrivacy.includes(kind)) && "the privacy notice is not approved for this form",
+    kind !== "contact" && !isApproved(kind) && "the page itself is not approved",
     !(secret && secret.length >= 32) && "FORMS_SIGNING_SECRET must be at least 32 characters",
     !(storeUrl && token) && "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are needed for rate limiting",
     !alertUrl && "FORMS_ALERT_WEBHOOK_URL must be an https URL",

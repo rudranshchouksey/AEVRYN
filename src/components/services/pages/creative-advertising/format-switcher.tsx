@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGroup } from "framer-motion";
+import { LayoutGroup, LazyMotion } from "framer-motion";
 import * as motion from "framer-motion/m";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
@@ -9,6 +9,8 @@ import { hero } from "@/content/home";
 import { cn } from "@/lib/cn";
 import { duration, ease } from "@/lib/motion";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
+
+const layoutFeatures = () => import("@/components/providers/motion-features-layout").then((m) => m.default);
 
 /*
  * "One idea, every format" — Creative & Advertising's signature.
@@ -83,6 +85,7 @@ export function FormatSwitcher({ formats }: { formats: readonly Format[] }) {
       </div>
 
       <div id="fmt-panel" role="tabpanel" aria-labelledby={`fmt-tab-${active}`} className="flex items-center justify-center rounded-md bg-surface p-4 sm:p-8 lg:col-span-8 [--h:min(26rem,62vh)] sm:[--h:min(32rem,62vh)]">
+        <LazyMotion features={layoutFeatures} strict>
         <LayoutGroup>
           <motion.div
             layout
@@ -131,6 +134,7 @@ export function FormatSwitcher({ formats }: { formats: readonly Format[] }) {
             </motion.div>
           </motion.div>
         </LayoutGroup>
+        </LazyMotion>
       </div>
       <p className="text-small text-fg-muted lg:col-span-8 lg:col-start-5">Illustration using AEVRYN’s own line. The wordmark is a temporary placeholder.</p>
     </div>

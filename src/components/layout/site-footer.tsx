@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { TextLink } from "@/components/ui/text-link";
+import { isApproved } from "@/content/approvals";
 import { brand, taglineParts } from "@/content/brand";
 import { divisions, footerNav, primaryNav } from "@/content/navigation";
 
@@ -12,7 +13,7 @@ import { divisions, footerNav, primaryNav } from "@/content/navigation";
  * approved details are supplied (Stage 7 blocker).
  */
 export function SiteFooter() {
-  const studioLinks = [...primaryNav.filter((item) => item.href !== "/"), ...footerNav];
+  const studioLinks = [...primaryNav.filter((item) => item.href !== "/"), ...footerNav.filter((item) => isApproved(item.page))];
   const year = new Date().getFullYear();
 
   return (

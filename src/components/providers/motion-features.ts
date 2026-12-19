@@ -1,2 +1,2 @@
-/** Loaded after first paint (see providers.tsx). domMax includes the layout animation used by the ad-format switcher. */
-export { domMax as default } from "framer-motion";
+/** Loaded after first paint (see providers.tsx). Layout animation is extra: motion-features-layout.ts. */
+export { domAnimation as default } from "framer-motion";

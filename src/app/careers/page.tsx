@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { IntakeSection } from "@/components/intake/intake-section";
 import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { Chapter } from "@/components/services/chapter";
@@ -11,10 +12,12 @@ import { divisionBySlug, pad } from "@/content/navigation";
 import { services } from "@/content/services";
 import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = pageMetadata({ ...c.meta, path: "/careers", share: "careers", index: isApproved("careers") });
+// Unpublished: the 404 page supplies its own title and `noindex`, and no copy is exposed.
+export const metadata = isApproved("careers") ? pageMetadata({ ...c.meta, path: "/careers", share: "careers" }) : {};
 
-/** /careers — roles come from a server-only register and appear only when approved. Not indexed until the copy is approved. */
+/** /careers — roles come from a server-only register and appear only when approved. 404 until the copy is approved in src/content/approvals.ts. */
 export default function CareersPage() {
+  if (!isApproved("careers")) notFound();
   return (
     <>
       <section aria-labelledby="page-title" className="paper relative overflow-x-clip">

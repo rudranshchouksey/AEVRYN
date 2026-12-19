@@ -1,3 +1,4 @@
+import "server-only";
 import { isApproved } from "./approvals";
 import { divisions } from "./navigation";
 
@@ -5,6 +6,8 @@ import { divisions } from "./navigation";
  * Careers and Partners forms, as data. One component renders them
  * (src/components/intake/intake-form.tsx) and one validator checks them in
  * the browser and again on the server (src/lib/intake.ts).
+ * SERVER ONLY, so unapproved wording never reaches a public script: the form
+ * receives its own content as a prop.
  * Links are requested instead of uploads, so no files are ever stored.
  */
 export type IntakeKind = "careers" | "partners";

@@ -51,12 +51,12 @@ for (const [vpName, vp] of Object.entries(vps)) {
     // Header hides on scroll down, returns on scroll up
     await page.mouse.wheel(0, 900);
     await wait(page, 700);
-    const hiddenY = await page.evaluate(() => getComputedStyle(document.querySelector("header")).transform);
+    const hiddenY = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().bottom);
     await page.mouse.wheel(0, -200);
     await wait(page, 700);
-    const shownY = await page.evaluate(() => getComputedStyle(document.querySelector("header")).transform);
-    check(r, "header retreats on scroll down", hiddenY !== "none" && hiddenY.includes("-"), hiddenY);
-    check(r, "header returns on scroll up", shownY === "none" || /matrix\(1, 0, 0, 1, 0, 0\)/.test(shownY), shownY);
+    const shownY = await page.evaluate(() => document.querySelector("header").getBoundingClientRect().top);
+    check(r, "header retreats on scroll down", hiddenY <= 1, `bottom edge at ${hiddenY}px`);
+    check(r, "header returns on scroll up", Math.abs(shownY) < 1, `top edge at ${shownY}px`);
     await page.evaluate(() => window.scrollTo(0, 0));
     await wait(page, 600);
 

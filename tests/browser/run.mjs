@@ -31,9 +31,15 @@ if (!existsSync(join(root, ".next", "BUILD_ID"))) {
 mkdirSync(out, { recursive: true });
 
 /** Enquiry settings per server. The default server must ignore any local .env values. */
-const preview = { ENQUIRY_ENABLED: "", ENQUIRY_WEBHOOK_URL: "" };
-const urlOnly = { ENQUIRY_ENABLED: "", ENQUIRY_WEBHOOK_URL: `${mock}/hook` };
-const live = { ENQUIRY_ENABLED: "true", ENQUIRY_WEBHOOK_URL: `${mock}/hook` };
+const off = Object.fromEntries(
+  ["ENQUIRY", "CAREERS", "PARTNERS"].flatMap((p) => [
+    [`${p}_ENABLED`, ""],
+    [`${p}_WEBHOOK_URL`, ""],
+  ]),
+);
+const preview = off;
+const urlOnly = { ...off, ENQUIRY_WEBHOOK_URL: `${mock}/hook` };
+const live = { ...off, ENQUIRY_ENABLED: "true", ENQUIRY_WEBHOOK_URL: `${mock}/hook` };
 
 const suites = {
   integration: { file: "integration.mjs", args: [base] },
@@ -41,6 +47,7 @@ const suites = {
   home: { file: "home.mjs", args: [base, join(out, "home")] },
   nav: { file: "nav.mjs", args: [base, join(out, "nav")] },
   "contact-flow": { file: "contact-flow.mjs", args: [base, join(out, "contact-flow")] },
+  seo: { file: "seo.mjs", args: [base, join(out, "seo")] },
   layout: { file: "layout.mjs", args: [base, join(out, "layout")] },
   accessibility: { file: "accessibility.mjs", args: [base] },
   "enquiry-locked": { file: "enquiry-modes.mjs", args: [base, mock, mockLog, "false"], env: urlOnly, mock: true },

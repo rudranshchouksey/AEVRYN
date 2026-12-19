@@ -1,17 +1,18 @@
 "use client";
 
-import { useMotionValueEvent, useScroll } from "framer-motion";
-import * as motion from "framer-motion/m";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { TextLink } from "@/components/ui/text-link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { brand } from "@/content/brand";
 import { cn } from "@/lib/cn";
-import { transition } from "@/lib/motion";
-import { MenuOverlay } from "./menu-overlay";
+
+/** The full-screen menu is a separate download, fetched when the browser is idle. */
+const loadMenu = () => import("./menu-overlay").then((m) => m.MenuOverlay);
+const MenuOverlay = dynamic(loadMenu, { ssr: false });
 
 const MENU_ID = "site-menu";
 
@@ -23,6 +24,8 @@ const MENU_ID = "site-menu";
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  /** Stays true after the first opening, so the closing animation can play. */
+  const [opened, setOpened] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -34,24 +37,46 @@ export function SiteHeader() {
     setOpen(false);
   }
 
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 24);
-    setHidden(y > prev && y > 160);
-  });
+  useEffect(() => {
+    let prev = window.scrollY;
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (y === prev) return;
+      setScrolled(y > 24);
+      setHidden(y > prev && y > 160);
+      prev = y;
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(read);
+    };
+    // A reload or Back can restore a scrolled position before this runs.
+    const first = requestAnimationFrame(() => setScrolled(window.scrollY > 24));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Safari has no requestIdleCallback.
+    const timer = setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(() => void loadMenu()) : void loadMenu()), 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const close = useCallback(() => setOpen(false), []);
 
   return (
     <>
-      <motion.header
+      <header
         onFocusCapture={() => setHidden(false)}
-        animate={{ y: hidden ? "-100%" : "0%" }}
-        transition={transition.base}
+        data-retreated={hidden || undefined}
         data-scrolled={scrolled || undefined}
         className={cn(
-          "site-header fixed inset-x-0 top-0 z-50 border-b text-fg transition-[background-color,border-color,color] duration-[var(--animate-duration-base)]",
+          "site-header fixed inset-x-0 top-0 z-50 border-b text-fg",
           scrolled ? "border-line bg-canvas" : "border-transparent bg-transparent",
         )}
       >
@@ -73,7 +98,12 @@ export function SiteHeader() {
             </span>
             <button
               type="button"
-              onClick={() => setOpen(true)}
+              onPointerEnter={() => void loadMenu()}
+              onFocus={() => void loadMenu()}
+              onClick={() => {
+                setOpened(true);
+                setOpen(true);
+              }}
               aria-expanded={open}
               aria-controls={open ? MENU_ID : undefined}
               aria-haspopup="dialog"
@@ -87,9 +117,9 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
-      </motion.header>
+      </header>
 
-      <MenuOverlay open={open} onClose={close} id={MENU_ID} />
+      {opened && <MenuOverlay open={open} onClose={close} id={MENU_ID} />}
     </>
   );
 }

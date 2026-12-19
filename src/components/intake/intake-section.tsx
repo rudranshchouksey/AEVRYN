@@ -1,5 +1,5 @@
 import { Chapter } from "@/components/services/chapter";
-import type { IntakeKind } from "@/content/intake-forms";
+import { intakeForms, type IntakeKind } from "@/content/intake-forms";
 import { formConfig } from "@/lib/enquiry-config";
 import { IntakeForm } from "./intake-form";
 
@@ -8,7 +8,7 @@ export function IntakeSection({ kind, copy, role }: { kind: IntakeKind; copy: { 
   return (
     <Chapter id="form-title" eyebrow={copy.eyebrow} lines={copy.headline} emphasis={copy.emphasis} intro={copy.intro} rule>
       <div className="max-w-[52rem] rounded-md border border-line bg-surface p-5 sm:p-10">
-        <IntakeForm kind={kind} live={formConfig(kind).live} role={role} />
+        <IntakeForm kind={kind} content={intakeForms[kind]} live={formConfig(kind).live} role={role} />
       </div>
     </Chapter>
   );

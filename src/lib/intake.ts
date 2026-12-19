@@ -1,4 +1,4 @@
-import { intakeForms, type IntakeField, type IntakeKind } from "@/content/intake-forms";
+import type { IntakeField, IntakeFormContent } from "@/content/intake-forms";
 
 /** Validation and formatting for the Careers and Partners forms. Pure; shared by browser and server. */
 export type IntakeValues = Record<string, string>;
@@ -15,7 +15,7 @@ const isWebAddress = (v: string) => {
 };
 const count = (n: number) => n.toLocaleString("en-GB");
 
-export const emptyIntake = (kind: IntakeKind): IntakeValues => Object.fromEntries(intakeForms[kind].fields.map((f) => [f.key, ""]));
+export const emptyIntake = (form: IntakeFormContent): IntakeValues => Object.fromEntries(form.fields.map((f) => [f.key, ""]));
 
 function validate(f: IntakeField, raw: string): string | undefined {
   const v = raw.trim();
@@ -28,9 +28,9 @@ function validate(f: IntakeField, raw: string): string | undefined {
   return undefined;
 }
 
-export function validateIntake(kind: IntakeKind, values: IntakeValues): IntakeErrors {
+export function validateIntake(form: IntakeFormContent, values: IntakeValues): IntakeErrors {
   const out: IntakeErrors = {};
-  for (const f of intakeForms[kind].fields) {
+  for (const f of form.fields) {
     const msg = validate(f, values[f.key] ?? "");
     if (msg) out[f.key] = msg;
   }
@@ -38,10 +38,10 @@ export function validateIntake(kind: IntakeKind, values: IntakeValues): IntakeEr
 }
 
 /** Untrusted input → known fields only, as trimmed strings. One character over the limit is kept so validation can reject it. */
-export function sanitiseIntake(kind: IntakeKind, raw: unknown): IntakeValues {
+export function sanitiseIntake(form: IntakeFormContent, raw: unknown): IntakeValues {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   return Object.fromEntries(
-    intakeForms[kind].fields.map((f) => {
+    form.fields.map((f) => {
       const v = r[f.key];
       return [f.key, typeof v === "string" ? v.trim().slice(0, f.max + 1) : ""];
     }),
@@ -50,7 +50,6 @@ export function sanitiseIntake(kind: IntakeKind, raw: unknown): IntakeValues {
 
 export const displayValue = (f: IntakeField, v: string) => (f.type === "choice" ? (f.options?.find((o) => o.value === v)?.label ?? "") : v.trim());
 
-export function formatIntake(kind: IntakeKind, values: IntakeValues, role?: string): string {
-  const c = intakeForms[kind];
-  return [`AEVRYN ${c.noun} (not sent)`, ...(role ? ["", `Role: ${role}`] : []), ...c.fields.flatMap((f) => ["", f.label, displayValue(f, values[f.key] ?? "") || "—"])].join("\n");
+export function formatIntake(form: IntakeFormContent, values: IntakeValues, role?: string): string {
+  return [`AEVRYN ${form.noun} (not sent)`, ...(role ? ["", `Role: ${role}`] : []), ...form.fields.flatMap((f) => ["", f.label, displayValue(f, values[f.key] ?? "") || "—"])].join("\n");
 }

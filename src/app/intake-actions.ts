@@ -1,7 +1,7 @@
 "use server";
 
 import { openRoles } from "@/content/careers/roles";
-import type { IntakeKind } from "@/content/intake-forms";
+import { intakeForms, type IntakeKind } from "@/content/intake-forms";
 import { formConfig } from "@/lib/enquiry-config";
 import { sanitiseIntake, validateIntake, type IntakeErrors } from "@/lib/intake";
 import { deliver } from "@/lib/server/deliver";
@@ -17,8 +17,9 @@ export async function submitIntake(kind: IntakeKind, raw: unknown, extra: { webs
   // Honeypot: must be present and empty. A failure is reported as a failure.
   if (extra?.website !== "") return { status: "failed" };
 
-  const values = sanitiseIntake(kind, raw);
-  const errors = validateIntake(kind, values);
+  const form = intakeForms[kind];
+  const values = sanitiseIntake(form, raw);
+  const errors = validateIntake(form, values);
   if (Object.keys(errors).length) return { status: "invalid", errors };
 
   const role = kind === "careers" ? openRoles.find((r) => r.slug === extra.role) : undefined;

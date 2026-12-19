@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteJsonLd } from "@/components/seo/json-ld";
+import { revealTimings } from "@/components/motion/reveal";
+import { RevealObserver } from "@/components/motion/reveal-observer";
 import { Providers } from "@/components/providers/providers";
 import { themeInitScript } from "@/components/providers/theme-provider";
 import { brand } from "@/content/brand";
 import { brandColors } from "@/lib/brand-colors";
-import { dmSans, dmSansItalic, fraunces } from "@/lib/fonts";
+import { dmSans, dmSansItalic, fraunces, frauncesItalic } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -36,15 +38,17 @@ const noJsReveal = "[data-reveal]{opacity:1!important;transform:none!important;c
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // data-scroll-behavior: route changes jump to the top instantly; CSS smooth scrolling still applies to in-page anchors.
-    <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${dmSans.variable} ${dmSansItalic.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${frauncesItalic.variable} ${dmSans.variable} ${dmSansItalic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <style>{revealTimings}</style>
         <noscript>
           <style>{noJsReveal}</style>
         </noscript>
       </head>
       <body>
         <SiteJsonLd />
+        <RevealObserver />
         <Providers>
           {/* #site-root is made inert while the full-screen menu (portalled to <body>) is open. */}
           <div id="site-root" className="flex min-h-dvh flex-col">
