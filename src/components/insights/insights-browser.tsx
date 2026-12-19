@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { categories, type Article, type CategorySlug } from "@/content/insights";
+import { categories } from "@/content/insights/categories";
+import type { Article, CategorySlug } from "@/content/insights/types";
 import { cn } from "@/lib/cn";
 import { ArticleCard } from "./article-card";
 

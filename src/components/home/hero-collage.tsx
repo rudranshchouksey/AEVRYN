@@ -31,8 +31,9 @@ export function HeroCollage() {
 
   return (
     <div ref={ref} className="relative mx-auto w-full max-w-[17rem] py-6 sm:max-w-[24rem] sm:py-10 lg:max-w-none">
-      {/* Torn Lilac paper — behind, offset left, slightly turned. */}
-      <motion.div style={{ y: yPaper }} className="absolute -left-[8%] top-[4%] h-[82%] w-[78%]" aria-hidden="true">
+      {/* Torn Lilac paper — behind, offset left, slightly turned. Shorter below lg,
+          where the caption wraps, so the paper ends above the caption. */}
+      <motion.div style={{ y: yPaper }} className="absolute -left-[8%] top-[4%] h-[70%] w-[78%] sm:h-[76%] lg:h-[82%]" aria-hidden="true">
         <div className="hero-paper h-full w-full -rotate-6 bg-lilac" style={{ clipPath: paperClip }} />
       </motion.div>
 
@@ -41,7 +42,7 @@ export function HeroCollage() {
         <div className="hero-frame shadow-[0_40px_80px_-40px_color-mix(in_oklab,var(--color-ink)_55%,transparent)]">
           <MediaPlaceholder label="Hero photography" kind="Photograph" tone="paper" className="aspect-[4/5] w-full" />
         </div>
-        <figcaption className="hero-fade mt-4 text-small text-fg-muted" style={{ "--d": "1500ms" } as React.CSSProperties}>
+        <figcaption className="hero-fade mt-8 text-small lg:mt-4 text-fg-muted" style={{ "--d": "1500ms" } as React.CSSProperties}>
           Fig. 01 — Where every idea begins.
         </figcaption>
       </motion.figure>

@@ -1,13 +1,18 @@
-import { founders } from "../home";
-import type { Article, Author, Block } from "./types";
+import "server-only";
+import type { Article } from "./types";
 
 export * from "./types";
 export { categories, categoryName } from "./categories";
+export { authorFor, readingMinutes } from "./helpers";
 
 /**
  * Article register. Empty until genuine articles are written and approved.
  * Add articles here (or wire a CMS later); only `published` ones with a
  * real date render, get routes, or appear in the sitemap.
+ *
+ * SERVER ONLY: this module holds drafts too, and anything a client component
+ * imports is sent whole to the browser. Client components must import from
+ * ./categories, ./helpers and ./types, and receive articles as props.
  */
 const articles: readonly Article[] = [];
 
@@ -16,18 +21,6 @@ export const publishedArticles: readonly Article[] = articles
   .toSorted((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 
 export const articleBySlug = (slug: string) => publishedArticles.find((a) => a.slug === slug);
-
-export const authorFor = (a: Author) => (a === "divyani" ? founders.people[0] : founders.people[1]);
-
-/** Reading time from the article's own words (~220 wpm). */
-export function readingMinutes(body: readonly Block[]) {
-  const words = body
-    .map((b) => ("text" in b ? b.text : b.type === "list" ? b.items.join(" ") : ""))
-    .join(" ")
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return Math.max(1, Math.round(words / 220));
-}
 
 export const insightsPage = {
   meta: { title: "Insights", description: "Notes and perspectives from AEVRYN on design, technology, brand, marketing and culture." },

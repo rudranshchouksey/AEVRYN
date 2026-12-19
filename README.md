@@ -53,7 +53,9 @@ The server function (`src/app/contact/actions.ts`) re-validates everything,
 rejects honeypot submissions, and never reports success unless the endpoint
 returns a 2xx response.
 
-The build generates `robots.txt` and `sitemap.xml` (only routes that exist).
+The build generates `robots.txt` and `sitemap.xml` (indexable routes only;
+`/privacy` is left out until its content is approved). Remaining pre-launch work is
+listed in `docs/launch-requirements.md`.
 `/system` is an internal design-system reference — excluded from search.
 
 ## Content rules

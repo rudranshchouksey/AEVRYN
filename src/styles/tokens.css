@@ -99,7 +99,7 @@
 [data-theme="light"],
 .surface-ivory {
   --canvas: var(--color-ivory);
-  --surface: color-mix(in oklab, var(--color-ivory) 93%, var(--color-ink));
+  --surface: color-mix(in oklab, var(--color-ivory) 95%, var(--color-ink)); /* 95%: lightest-touch tint keeping Graphite text ≥ 4.5:1 */
   --fg: var(--color-ink);
   --fg-muted: var(--color-graphite);
   --line: color-mix(in oklab, var(--color-ink) 16%, transparent);

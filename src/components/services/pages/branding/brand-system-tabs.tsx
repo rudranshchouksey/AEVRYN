@@ -33,8 +33,8 @@ function Colour() {
       {colourRoles.map((c) => (
         <li key={c.token} className={cn("flex aspect-[4/3] flex-col justify-end rounded-md p-4", swatch[c.token])}>
           <span className="font-display text-[1.375rem] leading-tight">{c.name}</span>
-          <span className="mt-1 text-small opacity-85">{brandColors[c.token as keyof typeof brandColors]}</span>
-          <span className="eyebrow mt-2 opacity-85">{c.role}</span>
+          <span className="mt-1 text-small">{brandColors[c.token as keyof typeof brandColors]}</span>
+          <span className="eyebrow mt-2">{c.role}</span>
         </li>
       ))}
     </ul>

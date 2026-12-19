@@ -108,6 +108,14 @@
     --focus: var(--color-lilac);
     --line-strong: color-mix(in oklab, var(--color-ivory) 40%, transparent);
   }
+  /* Same for a Lilac opening: Ink header type in both themes (Ivory on Lilac is 1.6:1). */
+  #site-root:has([data-header-tone="lilac"]) .site-header:not([data-scrolled]) {
+    --fg: var(--color-ink);
+    --fg-muted: color-mix(in oklab, var(--color-ink) 80%, var(--color-lilac));
+    --link: var(--color-ink);
+    --focus: var(--color-ink);
+    --line-strong: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  }
 
   /* Full-screen menu: character roll on hover/focus (adapted from 21st #27229).
      Each glyph carries a text-shadow copy 1.2em below; hovering lifts the

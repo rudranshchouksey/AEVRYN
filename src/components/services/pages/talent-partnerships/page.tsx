@@ -23,7 +23,7 @@ import { OverlapCircles } from "./overlap-circles";
 export function TalentPartnershipsPage() {
   return (
     <>
-      <section aria-labelledby="page-title" className="surface-lilac relative overflow-x-clip bg-canvas text-fg">
+      <section aria-labelledby="page-title" data-header-tone="lilac" className="surface-lilac relative overflow-x-clip bg-canvas text-fg">
         <div className="container-site grid gap-12 pt-32 pb-section-sm lg:grid-cols-12 lg:items-center lg:gap-6 lg:pt-40">
           <OpeningText
             className="lg:col-span-7"

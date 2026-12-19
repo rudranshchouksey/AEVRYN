@@ -74,8 +74,9 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <p className="mt-3 max-w-[44ch]">{contact.whatHappensNext}</p>
           </div>
           <p className="hero-fade mt-8 text-small text-fg-muted" style={d(1100)}>
-            <TextLink href="/privacy" tone="inherit">
-              Privacy notice
+            {/* New tab: leaving this page would discard a part-written enquiry. */}
+            <TextLink href="/privacy" target="_blank" rel="noopener" tone="inherit">
+              Privacy notice (opens in a new tab)
             </TextLink>{" "}
             — awaiting approved legal content.
           </p>

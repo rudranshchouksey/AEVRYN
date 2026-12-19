@@ -34,7 +34,8 @@ const noJsReveal = "[data-reveal]{opacity:1!important;transform:none!important;c
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${dmSans.variable}`} suppressHydrationWarning>
+    // data-scroll-behavior: route changes jump to the top instantly; CSS smooth scrolling still applies to in-page anchors.
+    <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${dmSans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <noscript>

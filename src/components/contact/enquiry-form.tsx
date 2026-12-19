@@ -239,7 +239,7 @@ export function EnquiryForm({ live, initial }: { live: boolean; initial: { proje
             <ul className="mt-3 space-y-1">
               {errorEntries.map(([k, msg]) => (
                 <li key={k}>
-                  <a href={`#${fieldTarget[k]}`} onClick={jump(k)} className="text-link underline underline-offset-4">
+                  <a href={`#${fieldTarget[k]}`} onClick={jump(k)} className="text-fg underline underline-offset-4">
                     {msg}
                   </a>
                 </li>
@@ -319,8 +319,9 @@ export function EnquiryForm({ live, initial }: { live: boolean; initial: { proje
                 <TextField id="f-country" label={f.country.label} error={errors.country} value={data.country} onChange={(v) => update("country", v)} autoComplete="country-name" required maxLength={limits.country} />
                 <p className="text-small text-fg-muted">
                   {contact.privacyLine}{" "}
-                  <a href="/privacy" className="text-link underline underline-offset-4">
-                    Privacy notice
+                  {/* New tab: leaving this page would discard the enquiry. */}
+                  <a href="/privacy" target="_blank" rel="noopener" className="text-fg underline underline-offset-4">
+                    Privacy notice (opens in a new tab)
                   </a>
                 </p>
               </fieldset>
@@ -347,7 +348,7 @@ export function EnquiryForm({ live, initial }: { live: boolean; initial: { proje
                       <dd className={cn("min-w-0 break-words", row.long && "whitespace-pre-line")}>{row.v}</dd>
                       <dd>
                         {!result && (
-                          <button type="button" onClick={() => change(row.s)} className="text-small text-link underline underline-offset-4">
+                          <button type="button" onClick={() => change(row.s)} className="text-small text-fg underline underline-offset-4">
                             {b.change}
                             <span className="sr-only"> {row.k.toLowerCase()}</span>
                           </button>

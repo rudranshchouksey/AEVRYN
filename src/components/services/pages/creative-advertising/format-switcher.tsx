@@ -21,10 +21,10 @@ import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 type Format = { title: string; body: string; meta?: string };
 
 const looks = [
-  { ratio: 3, ground: "bg-persimmon text-ink", layout: "billboard" },
+  { ratio: 3, ground: "surface-persimmon bg-canvas text-fg", layout: "billboard" },
   { ratio: 1, ground: "surface-lilac bg-canvas text-fg", layout: "square" },
   { ratio: 9 / 16, ground: "surface-ink bg-canvas text-fg", layout: "story" },
-  { ratio: 1 / 1.414, ground: "bg-ivory text-ink", layout: "print" },
+  { ratio: 1 / 1.414, ground: "surface-ivory bg-canvas text-fg", layout: "print" },
 ] as const;
 
 const springy = { duration: duration.slow, ease: ease.cinematic };

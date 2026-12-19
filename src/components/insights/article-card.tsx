@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { authorFor, categoryName, readingMinutes, type Article } from "@/content/insights";
+import { categoryName } from "@/content/insights/categories";
+import { authorFor, readingMinutes } from "@/content/insights/helpers";
+import type { Article } from "@/content/insights/types";
 import { cn } from "@/lib/cn";
 import { formatDate } from "./format";
 
