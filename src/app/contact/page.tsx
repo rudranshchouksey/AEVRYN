@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { EnquiryForm } from "@/components/contact/enquiry-form";
 import { Breadcrumbs } from "@/components/services/breadcrumbs";
 import { TextLink } from "@/components/ui/text-link";
 import { contact } from "@/content/contact";
-import { enquiryConfig } from "@/lib/enquiry-config";
+import { isApproved } from "@/content/approvals";
+import { formConfig } from "@/lib/enquiry-config";
 import { parseServiceParam } from "@/lib/enquiry";
+import { pageMetadata } from "@/lib/metadata";
 import { tornPolygon } from "@/lib/torn-edge";
 
-export const metadata: Metadata = { title: contact.meta.title, description: contact.meta.description };
+export const metadata = pageMetadata({ ...contact.meta, path: "/contact", share: "contact" });
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 const v = (n: number) => ({ "--i": n }) as CSSProperties;
@@ -24,7 +25,7 @@ const tape = tornPolygon({ seed: 61, edges: { left: true, right: true }, steps: 
 export default async function ContactPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const pre = parseServiceParam((await searchParams).service);
   const initial = { projectType: pre.length === 1 ? pre[0] : "", divisions: pre, preselected: pre.length > 0 };
-  const { live } = enquiryConfig();
+  const { live } = formConfig("contact");
   const [l1, l2] = contact.opening.headline;
 
   return (
@@ -78,7 +79,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <TextLink href="/privacy" target="_blank" rel="noopener" tone="inherit">
               Privacy notice (opens in a new tab)
             </TextLink>{" "}
-            — awaiting approved legal content.
+            {!isApproved("privacy") && "— awaiting approved legal content."}
           </p>
         </div>
       </div>

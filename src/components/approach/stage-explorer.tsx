@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { PlusMinus } from "@/components/ui/icons";
 import { pad } from "@/content/navigation";

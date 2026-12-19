@@ -44,37 +44,35 @@ Tasks:
 - [ ] Tab sets (Homepage services, Branding, Creative formats, Talent criteria, About briefs, Approach stages) announce name, position and selection
 - [ ] The Approach engagement builder announces its summary without being noisy
 
-## 3. Privacy notice
+## 3. Legal pages
 
-`/privacy` is an outline only. It is `noindex` and absent from the sitemap.
+`/privacy` and `/terms` are outlines only. They are `noindex` and absent from the sitemap.
 
-- [ ] AEVRYN supplies approved legal content for all eight sections, including the legal entity and a privacy contact, reviewed by a qualified adviser for the markets served
-- [ ] It names the chosen delivery service and any other processor, where data is held, and for how long
-- [ ] Replace the outline (`src/content/privacy.ts`), remove `robots: { index: false }` from `src/app/privacy/page.tsx`, and add `/privacy` to `src/app/sitemap.ts`
-- [ ] Replace the "awaiting approved legal content" wording in `src/app/contact/page.tsx` and in `privacyLine` (`src/content/contact.ts`)
+- [ ] AEVRYN supplies approved legal content for every section, including the legal entity and a privacy contact, reviewed by a qualified adviser for the markets served
+- [ ] The privacy notice covers clients, applicants and partners, and names the delivery service, the rate-limit store and any other processor, where data is held, and for how long
+- [ ] Fill in `src/content/privacy.ts` and `src/content/terms.ts`, then set `privacy` and `terms` to `true` in `src/content/approvals.ts`. That publishes the text, lifts `noindex`, adds the pages to the sitemap and updates the form wording. A missing section fails the build
 
-## 4. Rate limiting and enquiry delivery
+## 4. Live forms
 
-The live path (`src/app/contact/actions.ts`) re-validates input, caps lengths,
-checks a honeypot and times out after 10 seconds. It has **no rate limiting**.
-That is harmless in preview mode, where it refuses every call.
+Signing, rate limiting, duplicate protection, failure alerts and per-form
+switches are built (Stage 6F) but have only been compiled, not tested against
+real services. Every form is in preview mode. Follow `docs/live-forms.md`.
 
-Before setting `ENQUIRY_ENABLED=true`:
-
-- [ ] The privacy notice (section 3) is published
-- [ ] **The preview notice is made conditional.** `enquiry-form.tsx` shows "Online enquiries aren't connected yet — nothing will be sent." in live mode too, which would be false
-- [ ] Rate limiting per client, enforced in shared storage or at the edge (for example a Vercel Firewall rule on `POST /contact`). An in-memory counter is not enough: each serverless instance has its own
-- [ ] Decide whether a bot challenge is needed, and cover it in the privacy notice if it uses a third party
-- [ ] Choose the delivery service; authenticate the webhook (the request currently carries no signature or secret beyond the URL)
-- [ ] Alerting for failed deliveries: failures are shown to the visitor but not logged or retried
-- [ ] Test the live path end to end against the real service
+- [ ] Choose a destination and recipient for each form
+- [ ] Create the Upstash store and the alert destination
+- [ ] Prove limits, signatures and duplicate handling on a preview deployment
+- [ ] Decide whether a bot check is needed, and cover it in the privacy notice
 
 ## 5. Other content and configuration
 
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the final domain **at build time**; sitemap URLs are fixed when the site is built
-- [ ] Approved logo and icon; founder portraits; project imagery
-- [ ] Case studies: each needs explicit approval and approved content. `scripts/verify-unpublished.mjs` must also be told about an approval (`const approved = [...]` in `projects.ts`), otherwise the build fails
+- [ ] Approved logo and icon, hero photo, founder portraits (`docs/asset-guide.md`); project imagery
+- [ ] Case studies: each needs explicit approval and approved content. Add its name to `approved` in `src/content/projects.ts`; pages and the build guard both read that list
 - [ ] First Insights articles
 - [ ] Two FAQ answers awaiting confirmation (`npm run content:pending`)
 - [ ] Contact email, location and social links, if they are to be shown
-- [ ] Canonical URLs and social sharing (Open Graph) tags: none exist yet
+- [x] Canonical URLs, share images, Organization, WebSite and breadcrumb data (Stage 6C)
+- [ ] Careers: confirm whether open applications are welcome, approve the copy (`careers` in `approvals.ts`) and add any real roles to `src/content/careers/roles.ts`
+- [ ] Partners: approve the copy (`partners` in `approvals.ts`)
+- [ ] Browser tests: run the full suite and extend it to Careers, Partners, Terms, share images and the security policy
+- [ ] Performance: measure against the Stage 6E targets

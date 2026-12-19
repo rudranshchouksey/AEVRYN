@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useId, useState } from "react";
 import { PlusMinus } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";

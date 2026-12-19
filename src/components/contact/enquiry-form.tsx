@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useCallback, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { submitEnquiry } from "@/app/contact/actions";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ import { ChoiceCard, ErrorText, TextArea, TextField } from "./fields";
  * the "check your answers" pattern with Change links.
  */
 
-type Result = null | "preview" | "sent" | "failed";
+type Result = null | "preview" | "sent" | "failed" | "limited";
 const f = contact.fields;
 const b = contact.buttons;
 
@@ -69,6 +70,8 @@ export function EnquiryForm({ live, initial }: { live: boolean; initial: { proje
   const [result, setResult] = useState<Result>(null);
   const [pending, setPending] = useState(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  /** One id per enquiry, so a retry can never be delivered twice. */
+  const submissionId = useRef("");
   const navigated = useRef(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -115,14 +118,15 @@ export function EnquiryForm({ live, initial }: { live: boolean; initial: { proje
       setResult("preview"); // nothing leaves the browser
       return;
     }
+    submissionId.current ||= crypto.randomUUID();
     setPending(true);
     try {
-      const r = await submitEnquiry(data);
+      const r = await submitEnquiry(data, submissionId.current);
       if (r.status === "sent") setResult("sent");
       else if (r.status === "invalid") {
         goTo(r.step);
         showErrors(r.errors);
-      } else setResult(r.status === "preview" ? "preview" : "failed");
+      } else setResult(r.status);
     } catch {
       setResult("failed");
     } finally {
@@ -185,14 +189,16 @@ export function EnquiryForm({ live, initial }: { live: boolean; initial: { proje
 
   return (
     <form onSubmit={onSubmit} noValidate aria-label="Project enquiry" className="relative">
-      {/* Exact, approved notice. */}
-      <p id="preview-notice" className="flex items-start gap-3 rounded-md border border-fg-muted bg-canvas px-4 py-3 text-small font-medium">
-        <span aria-hidden="true" className="mt-[0.35em] size-2 shrink-0 rounded-full bg-creative" />
-        {contact.previewNotice}
-      </p>
+      {/* Exact, approved notice. Preview only: in live mode it would be untrue. */}
+      {!live && (
+        <p id="preview-notice" className="mb-8 flex items-start gap-3 rounded-md border border-fg-muted bg-canvas px-4 py-3 text-small font-medium">
+          <span aria-hidden="true" className="mt-[0.35em] size-2 shrink-0 rounded-full bg-creative" />
+          {contact.previewNotice}
+        </p>
+      )}
 
       {/* Progress */}
-      <div className="mt-8">
+      <div>
         <div aria-hidden="true" className="flex items-baseline justify-between text-small text-fg-muted">
           <span className="tabular-nums">
             Step {step + 1} of {contact.steps.length}
@@ -372,7 +378,7 @@ export function EnquiryForm({ live, initial }: { live: boolean; initial: { proje
             ) : (
               <span />
             )}
-            <Button type="submit" icon={step < 4 ? "arrow" : null} disabled={pending} aria-describedby={step === 4 ? "preview-notice" : undefined}>
+            <Button type="submit" icon={step < 4 ? "arrow" : null} disabled={pending} aria-describedby={step === 4 && !live ? "preview-notice" : undefined}>
               {step < 4 ? (returnToReview ? b.toReview : b.next) : pending ? b.sending : live ? b.send : b.preview}
             </Button>
           </div>
@@ -384,7 +390,7 @@ export function EnquiryForm({ live, initial }: { live: boolean; initial: { proje
             <h3 ref={focusResult} tabIndex={-1} className="font-display text-display-sm outline-none">
               {result === "preview" ? contact.previewResult.title : result === "sent" ? contact.liveResult.sent : contact.liveResult.failed}
             </h3>
-            <p className="mt-3 text-fg-muted">{result === "preview" ? contact.previewResult.body : result === "sent" ? contact.whatHappensNext : contact.liveResult.failedBody}</p>
+            <p className="mt-3 text-fg-muted">{result === "preview" ? contact.previewResult.body : result === "sent" ? contact.whatHappensNext : result === "limited" ? contact.liveResult.limitedBody : contact.liveResult.failedBody}</p>
             {result !== "sent" && (
               <>
                 <label htmlFor="enquiry-text" className="mt-6 block text-small font-medium">

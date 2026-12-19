@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionTemplate, useScroll, useTransform } from "framer-motion";
+import { useMotionTemplate, useScroll, useTransform } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { useRef, type ReactNode } from "react";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";

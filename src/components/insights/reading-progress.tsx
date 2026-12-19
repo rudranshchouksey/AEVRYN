@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useScroll } from "framer-motion";
+import { useScroll } from "framer-motion";
+import * as motion from "framer-motion/m";
 
 /** Thin reading-progress bar for article pages. Decorative; the page is fully readable without it. */
 export function ReadingProgress() {

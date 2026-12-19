@@ -4,7 +4,11 @@ import { Founders } from "@/components/home/founders";
 import { Hero } from "@/components/home/hero";
 import { Philosophy } from "@/components/home/philosophy";
 import { SelectedWork } from "@/components/home/selected-work";
+import { pageMetadata } from "@/lib/metadata";
+import { brand } from "@/content/brand";
 import { Invitation } from "@/components/sections/invitation";
+
+export const metadata = pageMetadata({ description: brand.description, path: "/" });
 
 /**
  * AEVRYN homepage — seven chapters:

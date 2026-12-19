@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, type MotionStyle } from "framer-motion";
+import type { MotionStyle } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useRef } from "react";
 import { useLoadScrollProgress } from "@/lib/hooks/use-load-scroll-progress";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";

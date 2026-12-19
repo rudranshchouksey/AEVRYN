@@ -5,6 +5,9 @@ import { ArticleCard } from "@/components/insights/article-card";
 import { formatDate } from "@/components/insights/format";
 import { ReadingProgress } from "@/components/insights/reading-progress";
 import { Breadcrumbs } from "@/components/services/breadcrumbs";
+import { pageMetadata } from "@/lib/metadata";
+import { JsonLd, organisationRef } from "@/components/seo/json-ld";
+import { absolute } from "@/lib/site";
 import { articleBySlug, authorFor, categoryName, publishedArticles, readingMinutes, type Block } from "@/content/insights";
 
 /**
@@ -21,7 +24,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const a = articleBySlug((await params).slug);
-  return a ? { title: `${a.title} — Insights`, description: a.standfirst } : {};
+  return a
+    ? pageMetadata({ title: `${a.title} — Insights`, description: a.standfirst, path: `/insights/${a.slug}`, share: "insights", article: { publishedTime: a.publishedAt, authors: [authorFor(a.author).name] } })
+    : {};
 }
 
 function BlockView({ b }: { b: Block }) {
@@ -65,6 +70,18 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <>
       <ReadingProgress />
+      <JsonLd
+        data={{
+          "@type": "Article",
+          headline: a.title,
+          description: a.standfirst,
+          datePublished: a.publishedAt,
+          mainEntityOfPage: absolute(`/insights/${a.slug}`),
+          image: absolute(a.cover?.src ?? "/og/insights"),
+          author: { "@type": "Person", name: author.name },
+          publisher: organisationRef(),
+        }}
+      />
       <article aria-labelledby="page-title">
         <header className="container-site pt-32 pb-section-sm lg:pt-40">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Insights", href: "/insights" }, { label: a.title }]} />

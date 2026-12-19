@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Reveal } from "@/components/motion/reveal";
 import { Invitation } from "@/components/sections/invitation";
@@ -9,9 +8,10 @@ import { CaseStudyOutline } from "@/components/work/case-study-outline";
 import { DevelopingFrame } from "@/components/work/developing-frame";
 import { WorkArchive } from "@/components/work/work-archive";
 import { publicProjects } from "@/content/projects";
+import { pageMetadata } from "@/lib/metadata";
 import { workPage as w } from "@/content/work-page";
 
-export const metadata: Metadata = { title: w.meta.title, description: w.meta.description };
+export const metadata = pageMetadata({ ...w.meta, path: "/work", share: "work" });
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 const v = (n: number) => ({ "--i": n }) as CSSProperties;

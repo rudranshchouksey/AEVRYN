@@ -1,4 +1,5 @@
-import { MediaPlaceholder } from "@/components/media/media-placeholder";
+import { PhotoSlot } from "@/components/media/photo-slot";
+import { photos } from "@/content/media";
 import { ClipReveal, Reveal } from "@/components/motion/reveal";
 import { founders } from "@/content/home";
 import { cn } from "@/lib/cn";
@@ -40,7 +41,14 @@ export function Founders() {
               )}
             >
               <ClipReveal delay={i * 0.15} className="rounded-sm">
-                <MediaPlaceholder label={`Portrait of ${p.name}`} kind="Portrait" tone={i === 0 ? "lilac" : "paper"} className="aspect-[4/5] w-full" />
+                <PhotoSlot
+                  photo={i === 0 ? photos.divyani : photos.rudransh}
+                  label={`Portrait of ${p.name}`}
+                  kind="Portrait"
+                  tone={i === 0 ? "lilac" : "paper"}
+                  sizes="(min-width: 1024px) 40vw, (min-width: 640px) 48vw, 92vw"
+                  className="aspect-[4/5] w-full"
+                />
               </ClipReveal>
               <Reveal delay={0.1}>
                 <p className="mt-6 eyebrow text-fg-muted">{p.role}</p>

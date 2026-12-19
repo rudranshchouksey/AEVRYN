@@ -7,6 +7,8 @@ import { Invitation } from "@/components/sections/invitation";
 import { Breadcrumbs } from "@/components/services/breadcrumbs";
 import { RelatedServices } from "@/components/services/related-services";
 import { publicCaseStudies } from "@/content/projects";
+import { pageMetadata } from "@/lib/metadata";
+import { workPage as w } from "@/content/work-page";
 import { services } from "@/content/services";
 
 /**
@@ -26,7 +28,7 @@ const find = (slug: string) => publicCaseStudies.find((p) => p.slug === slug);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = find((await params).slug);
-  return p ? { title: `${p.name} — Work`, description: p.summary ?? undefined } : {};
+  return p ? pageMetadata({ title: `${p.name} — Work`, description: p.summary ?? w.meta.description, path: p.href, share: "work" }) : {};
 }
 
 export default async function CaseStudyPage({ params }: Props) {

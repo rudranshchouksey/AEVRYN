@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Variants } from "framer-motion";
+import { AnimatePresence, useIsPresent, useReducedMotion, type Variants } from "framer-motion";
+import * as motion from "framer-motion/m";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";

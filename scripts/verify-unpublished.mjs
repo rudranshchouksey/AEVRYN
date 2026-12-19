@@ -12,7 +12,7 @@ import { findBuildFiles } from "./lib/build-files.mjs";
 const root = process.cwd();
 const src = readFileSync(join(root, "src/content/projects.ts"), "utf8");
 const names = JSON.parse(src.match(/const names = (\[[^\]]*\])/)[1]);
-// Optional explicit approvals in projects.ts:  const approved = ["Name", ...]
+// The same list that decides what pages render. If it can't be read, nothing counts as approved.
 const approvedMatch = src.match(/const approved\s*=\s*(\[[^\]]*\])/);
 const approved = new Set(approvedMatch ? JSON.parse(approvedMatch[1]) : []);
 const unpublished = names.filter((n) => !approved.has(n));

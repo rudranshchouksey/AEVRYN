@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useScroll, useTransform, type MotionValue } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { useRef } from "react";
 import { cn } from "@/lib/cn";

@@ -2,7 +2,7 @@
 /**
  * Lists content held back from the public site, for AEVRYN's review:
  *  - FAQ answers marked `confirmed: false`
- *  - projects without publicUseConfirmed
+ *  - projects missing from `approved` in projects.ts
  * Local only — nothing here is published.
  */
 import { readFileSync, readdirSync } from "node:fs";
@@ -22,4 +22,6 @@ if (!count) console.log("  none\n");
 
 const projects = readFileSync(join(process.cwd(), "src/content/projects.ts"), "utf8");
 const names = JSON.parse(projects.match(/const names = (\[[^\]]*\])/)[1]);
-console.log(`Projects not approved for public use (hidden): ${names.join(", ")}\n`);
+const approved = JSON.parse(projects.match(/const approved\s*=\s*(\[[^\]]*\])/)?.[1] ?? "[]");
+const hidden = names.filter((n) => !approved.includes(n));
+console.log(`Projects not approved for public use (hidden): ${hidden.join(", ") || "none"}\n`);

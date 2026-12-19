@@ -25,7 +25,7 @@ const APPROVED = {
 const approvedSet = new Set(Object.values(APPROVED).map((h) => h.toUpperCase()));
 const TAGLINE = "Made by two. Seen by everyone.";
 const TOKENS = join("src", "styles", "tokens.css");
-const SKIP_DIRS = new Set(["node_modules", ".next", "references"]);
+const SKIP_DIRS = new Set(["node_modules", ".next"]);
 const EXT = /\.(tsx?|jsx?|mjs|css|svg|json|md|mdx|html)$/;
 
 const violations = [];

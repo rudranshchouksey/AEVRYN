@@ -11,6 +11,7 @@
     "audit:brand": "node scripts/audit-brand.mjs",
     "postbuild": "node scripts/verify-build-tokens.mjs && node scripts/verify-unpublished.mjs",
     "lint": "eslint .",
+    "test:browser": "node tests/browser/run.mjs",
     "content:pending": "node scripts/list-pending-content.mjs"
   },
   "dependencies": {
@@ -24,9 +25,11 @@
     "@types/node": "22.20.8",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-jsx-a11y": "6.10.2",
+    "playwright-core": "1.66.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   },

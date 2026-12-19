@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { InsightsBrowser } from "@/components/insights/insights-browser";
 import { Stagger, StaggerItem } from "@/components/motion/reveal";
 import { Breadcrumbs } from "@/components/services/breadcrumbs";
 import { categories, insightsPage as ip, publishedArticles } from "@/content/insights";
+import { pageMetadata } from "@/lib/metadata";
 import { pad } from "@/content/navigation";
 
-export const metadata: Metadata = { title: ip.meta.title, description: ip.meta.description };
+export const metadata = pageMetadata({ ...ip.meta, path: "/insights", share: "insights" });
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 const v = (n: number) => ({ "--i": n }) as CSSProperties;

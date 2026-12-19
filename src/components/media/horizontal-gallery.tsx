@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { Children, useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { ArrowRight } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useRef, useState } from "react";
 import { pad } from "@/content/navigation";
 import { cn } from "@/lib/cn";

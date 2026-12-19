@@ -15,8 +15,21 @@ export const fraunces = Fraunces({
 
 export const dmSans = DM_Sans({
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: "normal",
   axes: ["opsz"],
   display: "swap",
   variable: "--font-dm-sans",
+});
+
+/**
+ * Same family, so italic text picks it up automatically. Not preloaded: it is
+ * used for a few small notes far from any page opening.
+ */
+export const dmSansItalic = DM_Sans({
+  subsets: ["latin"],
+  style: "italic",
+  axes: ["opsz"],
+  display: "swap",
+  preload: false,
+  variable: "--font-dm-sans-italic",
 });

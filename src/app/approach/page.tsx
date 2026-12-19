@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { EngagementBuilder } from "@/components/approach/engagement-builder";
 import { StageExplorer } from "@/components/approach/stage-explorer";
@@ -9,9 +8,10 @@ import { EngagementModels } from "@/components/services/engagement-models";
 import { Faqs } from "@/components/services/faqs";
 import { OpeningText } from "@/components/services/opening-text";
 import { approachPage as a } from "@/content/approach-page";
+import { pageMetadata } from "@/lib/metadata";
 import { pad } from "@/content/navigation";
 
-export const metadata: Metadata = { title: a.meta.title, description: a.meta.description };
+export const metadata = pageMetadata({ ...a.meta, path: "/approach", share: "approach" });
 
 const v = (n: number) => ({ "--i": n }) as CSSProperties;
 

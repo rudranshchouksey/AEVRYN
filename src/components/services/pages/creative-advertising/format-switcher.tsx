@@ -1,6 +1,7 @@
 "use client";
 
-import { LayoutGroup, motion } from "framer-motion";
+import { LayoutGroup } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { taglineParts } from "@/content/brand";

@@ -1,3 +1,4 @@
+import { isApproved } from "./approvals";
 import { divisions } from "./navigation";
 
 /**
@@ -40,7 +41,9 @@ export const contact = {
   },
   /** Shown under preselections carried in from a service page or the Approach builder. */
   preselected: "Pre-selected from the page you came from — change anything you like.",
-  privacyLine: "How enquiry details will be handled is described in our privacy notice, which is awaiting approved legal content.",
+  privacyLine: isApproved("privacy")
+    ? "How enquiry details are handled is described in our privacy notice."
+    : "How enquiry details will be handled is described in our privacy notice, which is awaiting approved legal content.",
   buttons: {
     next: "Continue",
     back: "Back",
@@ -70,6 +73,7 @@ export const contact = {
     sent: "Your enquiry has been sent.",
     failed: "Your enquiry wasn’t sent.",
     failedBody: "Something went wrong on our side. Copy your enquiry below so nothing is lost, and try again later.",
+    limitedBody: "Several enquiries have been sent from your connection in a short time. Copy your enquiry below so nothing is lost, and try again in about ten minutes.",
   },
   previewResult: {
     title: "Nothing has been sent.",

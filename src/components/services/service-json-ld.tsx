@@ -1,4 +1,4 @@
-import { brand } from "@/content/brand";
+import { JsonLd, organisationRef } from "@/components/seo/json-ld";
 import { absolute } from "@/lib/site";
 
 /**
@@ -7,14 +7,13 @@ import { absolute } from "@/lib/site";
  */
 export function ServiceJsonLd({ name, description, path }: { name: string; description: string; path: string }) {
   const data = {
-    "@context": "https://schema.org",
     "@type": "Service",
     name,
     description,
     serviceType: name,
     url: absolute(path),
-    provider: { "@type": "Organization", name: brand.name, slogan: brand.tagline },
+    provider: organisationRef(),
     areaServed: ["India", "Worldwide"],
   };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+  return <JsonLd data={data} />;
 }

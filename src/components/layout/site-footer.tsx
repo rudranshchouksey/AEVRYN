@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
 import { TextLink } from "@/components/ui/text-link";
 import { brand, taglineParts } from "@/content/brand";
-import { divisions, primaryNav } from "@/content/navigation";
+import { divisions, footerNav, primaryNav } from "@/content/navigation";
 
 /**
  * Site footer. Always an Ink surface. Pages end with <Invitation /> (the
@@ -12,7 +12,7 @@ import { divisions, primaryNav } from "@/content/navigation";
  * approved details are supplied (Stage 7 blocker).
  */
 export function SiteFooter() {
-  const studioLinks = primaryNav.filter((item) => item.href !== "/");
+  const studioLinks = [...primaryNav.filter((item) => item.href !== "/"), ...footerNav];
   const year = new Date().getFullYear();
 
   return (
@@ -71,6 +71,9 @@ export function SiteFooter() {
             <span aria-hidden="true" className="h-px w-10 bg-creative" />
             <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-fg">
               Privacy
+            </Link>
+            <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-fg">
+              Terms
             </Link>
             <a href="#top" className="inline-flex min-h-11 items-center hover:text-fg">
               Back to top

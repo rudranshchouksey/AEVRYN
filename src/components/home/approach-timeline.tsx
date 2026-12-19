@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { AnimatePresence, useMotionValueEvent, useScroll } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { useRef, useState } from "react";
 import { approach } from "@/content/home";

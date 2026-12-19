@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { SiteJsonLd } from "@/components/seo/json-ld";
 import { Providers } from "@/components/providers/providers";
 import { themeInitScript } from "@/components/providers/theme-provider";
 import { brand } from "@/content/brand";
 import { brandColors } from "@/lib/brand-colors";
-import { dmSans, fraunces } from "@/lib/fonts";
+import { dmSans, dmSansItalic, fraunces } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
     default: `${brand.name} — ${brand.tagline}`,
     template: `%s — ${brand.name}`,
   },
-  description: `${brand.name} is ${brand.descriptor.charAt(0).toLowerCase()}${brand.descriptor.slice(1)} Technology, design, brand, media and growth — for clients in ${brand.markets} markets.`,
+  description: brand.description,
   applicationName: brand.name,
 };
 
@@ -35,7 +36,7 @@ const noJsReveal = "[data-reveal]{opacity:1!important;transform:none!important;c
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // data-scroll-behavior: route changes jump to the top instantly; CSS smooth scrolling still applies to in-page anchors.
-    <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${dmSans.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${dmSans.variable} ${dmSansItalic.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <noscript>
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
       </head>
       <body>
+        <SiteJsonLd />
         <Providers>
           {/* #site-root is made inert while the full-screen menu (portalled to <body>) is open. */}
           <div id="site-root" className="flex min-h-dvh flex-col">

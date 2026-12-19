@@ -45,6 +45,12 @@ export const primaryNav = [
   { label: "Contact", href: "/contact" },
 ] as const satisfies readonly NavItem[];
 
+/** Footer only — the main menu stays as approved. */
+export const footerNav = [
+  { label: "Careers", href: "/careers" },
+  { label: "Partners", href: "/partners" },
+] as const satisfies readonly NavItem[];
+
 /** Routes with an expandable submenu in the full-screen navigation. */
 export const SERVICES_HREF = "/services";
 

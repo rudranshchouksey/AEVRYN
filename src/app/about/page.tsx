@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { ConvergingColumns } from "@/components/about/converging-columns";
 import { PrincipleNotes } from "@/components/about/principle-notes";
@@ -9,9 +8,10 @@ import { Invitation } from "@/components/sections/invitation";
 import { Breadcrumbs } from "@/components/services/breadcrumbs";
 import { Chapter } from "@/components/services/chapter";
 import { Narrative } from "@/components/services/narrative";
+import { pageMetadata } from "@/lib/metadata";
 import { about } from "@/content/about";
 
-export const metadata: Metadata = { title: about.meta.title, description: about.meta.description };
+export const metadata = pageMetadata({ ...about.meta, path: "/about", share: "about" });
 
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 const v = (n: number) => ({ "--i": n }) as CSSProperties;

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { ApproachTimeline } from "@/components/home/approach-timeline";
 import { SectionHeading } from "@/components/home/section-heading";
 import { Invitation } from "@/components/sections/invitation";
@@ -8,12 +7,10 @@ import { Faqs } from "@/components/services/faqs";
 import { OpeningText } from "@/components/services/opening-text";
 import { ServiceIndex } from "@/components/services/service-index";
 import { approach } from "@/content/home";
+import { pageMetadata } from "@/lib/metadata";
 import { overview } from "@/content/services-pages/overview";
 
-export const metadata: Metadata = {
-  title: overview.meta.title,
-  description: overview.meta.description,
-};
+export const metadata = pageMetadata({ ...overview.meta, path: "/services", share: "services" });
 
 /**
  * /services — the overview. Opens on a typographic statement and goes

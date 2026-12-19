@@ -6,7 +6,8 @@
  * content and media are provided. Do not fill these fields with guesses.
  *
  * VISIBILITY (Stage 4 decision): no project is approved for public use.
- * Every entry stays internal (`publicUseConfirmed: false`). Public pages must
+ * To approve one, add its name to `approved` below — that single list drives
+ * both the pages and the build guard. Public pages must
  * import `publicProjects` — never `projects` — so unapproved names, logos and
  * details can't render. `npm run build` fails if any unapproved name appears
  * in the generated site (scripts/verify-unpublished.mjs).
@@ -34,7 +35,7 @@ export type Project = {
   image: string | null;
   /** Frame proportion for the gallery's editorial rhythm. */
   frame: "portrait" | "landscape" | "square";
-  /** Explicit approval to name this project publicly. Default false. */
+  /** Derived from `approved` — never set by hand. */
   publicUseConfirmed: boolean;
   /** Divisions involved (approved), for service-page "Related work". */
   divisions: readonly string[];
@@ -43,6 +44,13 @@ export type Project = {
 };
 
 const names = ["EARO AI", "Script Assist", "Dr. Reddy's", "TeamSync AI", "Archverse", "Pfizer", "EirGrid"] as const;
+
+/**
+ * Names AEVRYN has explicitly approved for public use. The ONLY approval switch.
+ * Keep it a plain list of double-quoted names: scripts/ read it as JSON.
+ */
+const approved = [] as readonly (typeof names)[number][];
+
 const frames: Project["frame"][] = ["portrait", "landscape", "square", "portrait", "landscape", "square", "portrait"];
 
 const slugify = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -50,7 +58,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/[
 /** Internal register — do not import into public pages. */
 export const projects: readonly Project[] = names.map((name, i) => {
   const slug = slugify(name);
-  return { name, slug, href: `/work/${slug}`, summary: null, disciplines: [], image: null, frame: frames[i], publicUseConfirmed: false, divisions: [] };
+  return { name, slug, href: `/work/${slug}`, summary: null, disciplines: [], image: null, frame: frames[i], publicUseConfirmed: approved.includes(name), divisions: [] };
 });
 
 /** The ONLY project list public pages may use. */

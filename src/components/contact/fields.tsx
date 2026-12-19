@@ -48,11 +48,11 @@ export function TextField({
   error?: string;
   value: string;
   onChange: (v: string) => void;
-  type?: "text" | "email";
+  type?: "text" | "email" | "url";
   autoComplete?: string;
   required?: boolean;
   maxLength?: number;
-  inputMode?: "text" | "email";
+  inputMode?: "text" | "email" | "url";
 }) {
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (

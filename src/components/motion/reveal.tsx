@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import type { Variants } from "framer-motion";
+import * as motion from "framer-motion/m";
 import { useReducedMotionSafe } from "@/lib/hooks/use-reduced-motion-safe";
 import { Children, Fragment, type ReactNode } from "react";
 import { clipUp, ease, fade, fadeUp, maskUp, revealViewport, revealViewportList, stagger, staggerContainer, withDelay } from "@/lib/motion";

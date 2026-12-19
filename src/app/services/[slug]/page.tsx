@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServiceJsonLd } from "@/components/services/service-json-ld";
 import { servicePages } from "@/components/services/pages/registry";
+import { pageMetadata } from "@/lib/metadata";
 import { divisionBySlug } from "@/content/navigation";
 
 /** Only the registered divisions exist; anything else is a 404. */
@@ -17,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const entry = servicePages[slug];
   if (!entry) return {};
-  return { title: entry.content.meta.title, description: entry.content.meta.description };
+  return pageMetadata({ ...entry.content.meta, path: `/services/${slug}`, share: slug });
 }
 
 export default async function ServicePage({ params }: Props) {

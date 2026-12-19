@@ -2,7 +2,7 @@
 
 Status: **no approved production logo in the repository.**
 
-- Authoritative reference: `../references/aevryn-primary-logo-reference.jpeg`
+- Authoritative reference: `docs/brand-references/aevryn-primary-logo-reference.jpeg`
   (knotted "A" symbol + geometric sans wordmark + tagline). Reference only —
   low contrast, carries a third-party watermark; not for production use.
 - The serif "AEVRYN." wordmark on the brand board is a **mood reference only**,

@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { servicePages } from "@/components/services/pages/registry";
+import { isApproved } from "@/content/approvals";
+import { openRoles } from "@/content/careers/roles";
 import { publishedArticles } from "@/content/insights";
 import { publicCaseStudies } from "@/content/projects";
 import { absolute } from "@/lib/site";
@@ -10,10 +12,9 @@ import { absolute } from "@/lib/site";
  * Case studies and articles come from the same gated lists that generate
  * their pages, so an unapproved project or unpublished article can't be listed.
  *
- * Deliberately absent:
- *  - /privacy — an outline awaiting approved legal content (also `noindex`).
- *    Add it here, and remove the `noindex`, once the notice is finalised.
- *  - /system — internal design reference.
+ * Privacy, Terms, Careers and Partners join when approved in
+ * src/content/approvals.ts, the same switch that lifts their `noindex`.
+ * /system is an internal design reference and is never listed.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -27,5 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absolute("/insights"), changeFrequency: "weekly", priority: 0.6 },
     ...publishedArticles.map((a) => ({ url: absolute(`/insights/${a.slug}`), lastModified: a.publishedAt, changeFrequency: "yearly" as const, priority: 0.5 })),
     { url: absolute("/contact"), changeFrequency: "yearly", priority: 0.7 },
+    ...(["careers", "partners", "privacy", "terms"] as const).filter(isApproved).map((page) => ({ url: absolute(`/${page}`), changeFrequency: "monthly" as const, priority: 0.4 })),
+    ...(isApproved("careers") ? openRoles.map((r) => ({ url: absolute(`/careers/${r.slug}`), lastModified: r.postedAt, changeFrequency: "weekly" as const, priority: 0.5 })) : []),
   ];
 }

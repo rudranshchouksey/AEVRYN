@@ -21,6 +21,7 @@ Node.js 20.9 or newer.
 | `npm run lint` | ESLint, including strict `jsx-a11y` accessibility rules |
 | `npm run audit:brand` | Only the six approved brand colours, the exact tagline, Fraunces + DM Sans only (also runs automatically before every build) |
 | `npm run build` | Production build, then two post-build guards: the compiled CSS contains all six brand tokens, and **no unapproved project name appears in any page or client script** |
+| `npm run test:browser` | Browser tests of the production build in installed Chrome: pages, navigation, enquiry flow, layout, accessibility with measured contrast. Build first; add suite names to run only some (`-- nav layout`) |
 | `npm run content:pending` | Lists content held back from the site (unconfirmed FAQ answers, unapproved projects) |
 
 A failing guard fails the build — on Vercel too.
@@ -36,31 +37,30 @@ Optional environment variable:
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL (e.g. the final domain) for metadata, sitemap and structured data. If unset, the Vercel production URL is used. |
 
-### Contact enquiries (preview mode)
+### Forms (preview mode)
 
-`/contact` ships in **preview mode**: the form validates and formats an
-enquiry in the browser, shows *"Online enquiries aren't connected yet — nothing
-will be sent."*, and lets the visitor copy what they wrote. No request is made.
+`/contact`, `/careers` and `/partners` ship in **preview mode**: the form
+validates in the browser, says nothing will be sent, and lets the visitor copy
+what they wrote. No request is made.
 
-It becomes live only when **both** variables are set (server-side):
+Each form has its own switch, and goes live only when its destination, the
+shared signing, rate-limit and alert settings, and the approved privacy notice
+are all in place. Settings are listed in `.env.example`; the steps are in
+`docs/live-forms.md`.
 
-| Variable | Purpose |
-|---|---|
-| `ENQUIRY_ENABLED` | Must be `true`. Keep unset until the privacy notice is finalised. |
-| `ENQUIRY_WEBHOOK_URL` | HTTPS endpoint receiving a JSON `POST` (Resend/Formspree/CRM/automation). |
+### Approvals and assets
 
-The server function (`src/app/contact/actions.ts`) re-validates everything,
-rejects honeypot submissions, and never reports success unless the endpoint
-returns a 2xx response.
+- `src/content/approvals.ts` publishes Privacy, Terms, Careers and Partners to
+  search engines and the sitemap. All are off until their content is approved
+- `src/content/careers/roles.ts` holds job openings (none yet)
+- `src/content/media.ts` holds the logo and photos (none yet); see `docs/asset-guide.md`
 
-The build generates `robots.txt` and `sitemap.xml` (indexable routes only;
-`/privacy` is left out until its content is approved). Remaining pre-launch work is
-listed in `docs/launch-requirements.md`.
+Remaining pre-launch work is listed in `docs/launch-requirements.md`.
 `/system` is an internal design-system reference — excluded from search.
 
 ## Content rules
 
 - Brand colours live only in `src/styles/tokens.css`; copy lives in `src/content/`.
-- Projects stay internal until `publicUseConfirmed` is set in `src/content/projects.ts`.
+- Projects stay internal until their name is added to `approved` in `src/content/projects.ts` (the only switch).
 - FAQ answers render only when `confirmed: true`.
 - The logo is a text placeholder (`src/components/brand/wordmark.tsx`) until approved artwork is supplied — see `public/brand/logo/README.md`.
