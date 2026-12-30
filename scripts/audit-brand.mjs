@@ -4,7 +4,8 @@
  * (`npm run audit:brand`). Exits non-zero on any violation.
  *
  * Checks:
- *  1. Only the six approved hex values appear in src/ and public/ (refs excluded).
+ *  1. Only the six approved hex values appear in src/ and public/ (refs and the
+ *     official logo SVGs in public/brand/ excluded).
  *  2. No literal rgb()/hsl()/oklch() colours outside tokens.css.
  *  3. src/lib/brand-colors.ts matches the CSS primitives exactly.
  *  4. The tagline is never written differently from the canonical string.
@@ -25,6 +26,11 @@ const APPROVED = {
 const approvedSet = new Set(Object.values(APPROVED).map((h) => h.toUpperCase()));
 const TAGLINE = "Made by two. Seen by everyone.";
 const TOKENS = join("src", "styles", "tokens.css");
+// Official logo artwork, supplied as-is. Its gradient colours are part of the
+// approved artwork, not site styling, so the palette check skips these files only.
+const LOGO_ARTWORK = new Set(
+  ["AEVRYN_logo.svg", "AEVRYN_symbol.svg", "AEVRYN_logo_with_background.svg"].map((f) => join("public", "brand", f)),
+);
 const SKIP_DIRS = new Set(["node_modules", ".next"]);
 const EXT = /\.(tsx?|jsx?|mjs|css|svg|json|md|mdx|html)$/;
 
@@ -47,6 +53,7 @@ for (const abs of files) {
   const file = relative(root, abs);
   const isTokens = file === TOKENS;
   const isBrandCopy = file === join("src", "content", "brand.ts");
+  if (LOGO_ARTWORK.has(file)) continue;
   const lines = readFileSync(abs, "utf8").split(/\r?\n/);
 
   lines.forEach((text, i) => {
