@@ -3,7 +3,7 @@
 import { LayoutGroup, LazyMotion } from "framer-motion";
 import * as motion from "framer-motion/m";
 import { useRef, useState, type KeyboardEvent } from "react";
-import { Wordmark } from "@/components/brand/wordmark";
+import { Logo } from "@/components/brand/logo";
 import { taglineParts } from "@/content/brand";
 import { hero } from "@/content/home";
 import { cn } from "@/lib/cn";
@@ -120,7 +120,8 @@ export function FormatSwitcher({ formats }: { formats: readonly Format[] }) {
               {look.layout === "print" && <p className="max-w-[34ch] text-[clamp(0.625rem,1.1vw,0.875rem)] opacity-80">{hero.body}</p>}
               {(look.layout === "story" || look.layout === "print") && (
                 <motion.div layout="position" transition={t} className="flex items-end justify-between gap-3">
-                  <Wordmark size="sm" />
+                  {/* Story is on Ink, where only the symbol reads; Print is on Ivory. */}
+                  <Logo variant={look.layout === "story" ? "symbol" : "full"} className={look.layout === "story" ? "h-[clamp(1.25rem,2.4vw,1.75rem)]" : "h-[clamp(2rem,4.4vw,3.25rem)]"} />
                   <span className="text-[clamp(0.625rem,1vw,0.8125rem)] italic">
                     <span className="inline-block">{made}</span> <span className="inline-block">{seen}</span>
                   </span>
@@ -128,7 +129,7 @@ export function FormatSwitcher({ formats }: { formats: readonly Format[] }) {
               )}
               {look.layout === "billboard" && (
                 <motion.div layout="position" transition={t} className="ml-auto pl-4">
-                  <Wordmark size="sm" />
+                  <Logo variant="full" className="h-[clamp(2rem,4.4vw,3.25rem)]" />
                 </motion.div>
               )}
             </motion.div>
@@ -136,7 +137,7 @@ export function FormatSwitcher({ formats }: { formats: readonly Format[] }) {
         </LayoutGroup>
         </LazyMotion>
       </div>
-      <p className="text-small text-fg-muted lg:col-span-8 lg:col-start-5">Illustration using AEVRYN’s own line. The wordmark is a temporary placeholder.</p>
+      <p className="text-small text-fg-muted lg:col-span-8 lg:col-start-5">Illustration using AEVRYN’s own line.</p>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { brand } from "@/content/brand";
 import { brandColors } from "@/lib/brand-colors";
 
-/** Icon is the temporary neutral mark until the approved symbol arrives. */
+/** Icons: the approved AEVRYN symbol (original SVG + PNGs rendered from it). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: brand.name,
@@ -12,6 +12,10 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "browser",
     background_color: brandColors.ivory,
     theme_color: brandColors.ivory,
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    icons: [
+      { src: "/brand/AEVRYN_symbol.svg", sizes: "any", type: "image/svg+xml" },
+      { src: "/brand/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/brand/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
   };
 }

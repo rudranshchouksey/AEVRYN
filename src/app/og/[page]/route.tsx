@@ -2,13 +2,14 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { brand } from "@/content/brand";
+import { logoArtwork } from "@/content/media";
 import { shareImages } from "@/content/share-images";
 import { brandColors } from "@/lib/brand-colors";
 
 /**
  * /og/[page] — 1200×630 social sharing images, generated at build time from
- * the brand's typefaces and colours. The name is set as text until the
- * approved logo is supplied.
+ * the brand's typefaces and colours. The approved AEVRYN symbol (original
+ * SVG, unmodified) signs the bottom-right corner.
  */
 export const dynamic = "force-static";
 export const dynamicParams = false;
@@ -19,11 +20,13 @@ export function generateStaticParams() {
 
 const font = (file: string) => readFile(join(process.cwd(), "src", "assets", "og", file));
 const fonts = Promise.all([font("fraunces.ttf"), font("fraunces-italic.ttf"), font("dm-sans.ttf")]);
+const symbol = readFile(join(process.cwd(), "public", logoArtwork.symbol.src)).then((svg) => `data:image/svg+xml;base64,${svg.toString("base64")}`);
+const SYMBOL_HEIGHT = 56;
 
 export async function GET(_: Request, { params }: { params: Promise<{ page: string }> }) {
   const share = shareImages[(await params).page];
   if (!share) return new Response("Not found", { status: 404 });
-  const [roman, italic, sans] = await fonts;
+  const [[roman, italic, sans], symbolSrc] = await Promise.all([fonts, symbol]);
   const { ink, ivory, lilac, persimmon } = brandColors;
   return new ImageResponse(
     (
@@ -42,9 +45,13 @@ export async function GET(_: Request, { params }: { params: Promise<{ page: stri
             </span>
           ))}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 24, fontSize: 24 }}>
-          <div style={{ width: 72, height: 6, backgroundColor: persimmon }} />
-          <span>{brand.tagline}</span>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 24 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+            <div style={{ width: 72, height: 6, backgroundColor: persimmon }} />
+            <span>{brand.tagline}</span>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain <img> only */}
+          <img src={symbolSrc} alt="" width={Math.round((SYMBOL_HEIGHT * logoArtwork.symbol.width) / logoArtwork.symbol.height)} height={SYMBOL_HEIGHT} />
         </div>
       </div>
     ),

@@ -3,7 +3,7 @@
 import { AnimatePresence } from "framer-motion";
 import * as motion from "framer-motion/m";
 import { useRef, useState, type KeyboardEvent } from "react";
-import { Wordmark } from "@/components/brand/wordmark";
+import { Logo } from "@/components/brand/logo";
 import { brand, taglineParts } from "@/content/brand";
 import { hero } from "@/content/home";
 import { colourRoles, voiceExamples } from "@/content/services-pages/branding";
@@ -82,7 +82,7 @@ function Application() {
   return (
     <div className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
       <div className="surface-lilac flex aspect-[16/10] flex-col justify-between rounded-md bg-canvas p-7 text-fg">
-        <Wordmark size="sm" />
+        <Logo variant="full" className="h-14 self-start sm:h-16" />
         <p className="font-display text-display-md">
           {made} <span className="emphasis">{seen}</span>
         </p>
@@ -94,7 +94,6 @@ function Application() {
         </p>
         <span aria-hidden="true" className="h-px w-12 bg-creative" />
       </div>
-      <p className="text-small text-fg-muted md:col-span-2">The wordmark shown is a temporary placeholder until the approved logo artwork is applied.</p>
     </div>
   );
 }
