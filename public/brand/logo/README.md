@@ -1,20 +1,11 @@
-# AEVRYN logo — awaiting production artwork
+# AEVRYN logo
 
-Status: **no approved production logo in the repository.**
+The approved artwork lives one level up, in `public/brand/`:
 
-- Authoritative reference: `docs/brand-references/aevryn-primary-logo-reference.jpeg`
-  (knotted "A" symbol + geometric sans wordmark + tagline). Reference only —
-  low contrast, carries a third-party watermark; not for production use.
-- The serif "AEVRYN." wordmark on the brand board is a **mood reference only**,
-  not an approved logo.
-- The site currently uses a text-only placeholder (`<Logo />`, DM Sans) and a
-  neutral temporary favicon (`src/app/icon.svg`).
+- `AEVRYN_logo.svg`: stacked logo (symbol, wordmark, tagline), transparent, ink wordmark. Light surfaces only.
+- `AEVRYN_symbol.svg`: standalone symbol. Light and dark surfaces; also the favicon source.
+- `AEVRYN_logo_with_background.svg`: the logo on its own background panel. Any surface.
+- `icons/`: PNG icons rendered from the symbol by `scripts/generate-icons.mjs`.
 
-When the original vector arrives, place it here as:
-
-    aevryn-primary-light.svg   (Ink artwork, for light backgrounds)
-    aevryn-primary-dark.svg    (Ivory artwork, for dark backgrounds)
-    aevryn-symbol.svg          (symbol only — also source for favicon)
-    aevryn-wordmark.svg        (wordmark only)
-
-Do not redraw, trace or distort the logo without approval.
+Use the files exactly as supplied. Do not recolour, crop, stretch, trace or redraw them.
+A light (Ivory) logo variant for Ink surfaces has not been supplied yet.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Reveal, RevealLines, RevealWords, Stagger, StaggerItem } from "@/components/motion/reveal";
-import { Wordmark } from "@/components/brand/wordmark";
+import { Logo } from "@/components/brand/logo";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -97,12 +97,13 @@ export default function SystemPage() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <div className="rounded-md border border-line p-6 sm:p-10">
-            <p className="eyebrow text-fg-muted">Logo placeholder — DM Sans, not final artwork</p>
+            <p className="eyebrow text-fg-muted">Logo — approved artwork (light surfaces · symbol · background panel)</p>
             <div className="mt-6 flex flex-wrap items-center gap-8">
-              <Wordmark size="sm" />
-              <Wordmark />
-              <Wordmark size="lg" />
+              <Logo variant="full" className="h-20" />
+              <Logo variant="symbol" className="h-12" />
+              <Logo variant="tile" className="h-24" />
             </div>
+            <p className="mt-6 text-small text-fg-muted">The full logo is for light surfaces only. On Ink use the symbol or the background panel. Never recolour, crop or stretch.</p>
           </div>
           <div className="rounded-md border border-line p-6 sm:p-10">
             <p className="eyebrow text-fg-muted">Theme</p>

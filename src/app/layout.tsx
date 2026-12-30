@@ -20,6 +20,16 @@ export const metadata: Metadata = {
   },
   description: brand.description,
   applicationName: brand.name,
+  // Approved AEVRYN symbol. The SVG is the original file; the .ico and PNGs are
+  // rendered from it by scripts/generate-icons.mjs. The .ico declares fixed
+  // sizes so browsers that support SVG favicons prefer the SVG.
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/brand/AEVRYN_symbol.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/brand/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {

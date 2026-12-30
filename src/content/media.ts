@@ -18,7 +18,17 @@ export const photos: Record<"hero" | "divyani" | "rudransh", Photo | null> = {
 };
 
 /**
- * Single-colour wordmark SVG. It is drawn in the surrounding text colour, so
- * one file works on Ivory, Ink, Lilac and Persimmon. `ratio` = width ÷ height.
+ * Approved AEVRYN logo artwork, served unmodified from /public/brand.
+ * width/height are each file's own declared size, so every placement keeps
+ * the original aspect ratio. Never recolour, crop or redraw these.
+ *  - full:   stacked logo (symbol, wordmark, tagline), transparent, ink wordmark — light surfaces only
+ *  - symbol: standalone symbol — works on light and dark
+ *  - tile:   the full logo on its own background panel — any surface
  */
-export const wordmark: { src: string; ratio: number } | null = null as { src: string; ratio: number } | null;
+export const logoArtwork = {
+  full: { src: "/brand/AEVRYN_logo.svg", width: 2160, height: 1408 },
+  symbol: { src: "/brand/AEVRYN_symbol.svg", width: 1100, height: 760 },
+  tile: { src: "/brand/AEVRYN_logo_with_background.svg", width: 2160, height: 1408 },
+} as const;
+
+export type LogoVariant = keyof typeof logoArtwork;

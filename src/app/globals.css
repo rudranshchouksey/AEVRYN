@@ -379,3 +379,24 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Logo artwork ────────────────────────────────────────────────────
+   The approved SVGs keep their own proportions: height is set per placement,
+   width follows. .logo-theme-* swap the full logo (light) for the symbol
+   (dark) in the site chrome, without JavaScript. Display is set here, so
+   never add a display utility (block, flex…) to these images. */
+@layer components {
+  .logo-art {
+    display: block;
+    width: auto;
+    max-width: none;
+    user-select: none;
+  }
+  .logo-theme-dark { display: none; }
+  [data-theme="dark"] .logo-theme-light { display: none; }
+  [data-theme="dark"] .logo-theme-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .logo-theme-light { display: none; }
+    :root:not([data-theme="light"]) .logo-theme-dark { display: block; }
+  }
+}

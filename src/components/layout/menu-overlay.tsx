@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Wordmark } from "@/components/brand/wordmark";
+import { Logo } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { ArrowRight, PlusMinus } from "@/components/ui/icons";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -176,7 +176,8 @@ function MenuPanel({ onClose, id }: { onClose: () => void; id: string }) {
           {/* Top bar mirrors the site header so the wordmark and control don't jump. */}
           <div className="container-site flex h-18 shrink-0 items-center justify-between lg:h-22">
             <Link href="/" onClick={onClose} aria-label={`${brand.name} — home`} className="-m-2 p-2">
-              <Wordmark />
+              {/* Always Ink: the symbol, matching the dark-theme header. */}
+              <Logo variant="symbol" eager className="h-8 lg:h-9" />
             </Link>
             <button
               ref={closeRef}

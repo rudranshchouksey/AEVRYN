@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Wordmark } from "@/components/brand/wordmark";
+import { Logo } from "@/components/brand/logo";
 import { TextLink } from "@/components/ui/text-link";
 import { isApproved } from "@/content/approvals";
 import { brand, taglineParts } from "@/content/brand";
@@ -23,7 +23,8 @@ export function SiteFooter() {
         <div className="grid gap-12 pt-section-sm pb-14 sm:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_1.4fr] lg:gap-16">
           <div className="sm:col-span-2 lg:col-span-1">
             <Link href="/" aria-label={`${brand.name} — home`} className="-m-2 inline-block p-2">
-              <Wordmark size="lg" />
+              {/* Always Ink: the logo on its own approved background panel. */}
+              <Logo variant="tile" className="h-24 sm:h-28" />
             </Link>
             <p className="mt-6 font-display text-display-sm italic">
               <span className="block">{taglineParts[0]}</span>
