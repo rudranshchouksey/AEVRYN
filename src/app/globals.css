@@ -382,7 +382,7 @@
 
 /* ── Logo artwork ────────────────────────────────────────────────────
    The approved SVGs keep their own proportions: height is set per placement,
-   width follows. .logo-theme-* swap the full logo (light) for the symbol
+   width follows. .logo-theme-* swap the horizontal logo (light) for the symbol
    (dark) in the site chrome, without JavaScript. Display is set here, so
    never add a display utility (block, flex…) to these images. */
 @layer components {

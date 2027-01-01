@@ -22,11 +22,15 @@ export const photos: Record<"hero" | "divyani" | "rudransh", Photo | null> = {
  * width/height are each file's own declared size, so every placement keeps
  * the original aspect ratio. Never recolour, crop or redraw these.
  *  - full:   stacked logo (symbol, wordmark, tagline), transparent, ink wordmark — light surfaces only
+ *  - horizontal: symbol beside wordmark, no tagline, transparent, ink wordmark — light surfaces only; the site header
+ *  - stacked: symbol above wordmark, no tagline, transparent, ink wordmark — light surfaces only
  *  - symbol: standalone symbol — works on light and dark
  *  - tile:   the full logo on its own background panel — any surface
  */
 export const logoArtwork = {
   full: { src: "/brand/AEVRYN_logo.svg", width: 2160, height: 1408 },
+  horizontal: { src: "/brand/AEVRYN_symbol_wordmark_horizontal.svg", width: 4063, height: 825 },
+  stacked: { src: "/brand/AEVRYN_symbol_wordmark_stacked.svg", width: 1869, height: 1142 },
   symbol: { src: "/brand/AEVRYN_symbol.svg", width: 1100, height: 760 },
   tile: { src: "/brand/AEVRYN_logo_with_background.svg", width: 2160, height: 1408 },
 } as const;

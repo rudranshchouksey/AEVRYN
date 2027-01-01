@@ -97,13 +97,15 @@ export default function SystemPage() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <div className="rounded-md border border-line p-6 sm:p-10">
-            <p className="eyebrow text-fg-muted">Logo — approved artwork (light surfaces · symbol · background panel)</p>
+            <p className="eyebrow text-fg-muted">Logo — approved artwork (full · horizontal · stacked · symbol · background panel)</p>
             <div className="mt-6 flex flex-wrap items-center gap-8">
               <Logo variant="full" className="h-20" />
+              <Logo variant="horizontal" className="h-12" />
+              <Logo variant="stacked" className="h-16" />
               <Logo variant="symbol" className="h-12" />
               <Logo variant="tile" className="h-24" />
             </div>
-            <p className="mt-6 text-small text-fg-muted">The full logo is for light surfaces only. On Ink use the symbol or the background panel. Never recolour, crop or stretch.</p>
+            <p className="mt-6 text-small text-fg-muted">The full, horizontal and stacked logos are for light surfaces only. On Ink use the symbol or the background panel. Never recolour, crop or stretch.</p>
           </div>
           <div className="rounded-md border border-line p-6 sm:p-10">
             <p className="eyebrow text-fg-muted">Theme</p>
