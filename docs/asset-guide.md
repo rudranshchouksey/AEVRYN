@@ -5,6 +5,7 @@ Send original files. The logo is never traced or redrawn from a JPEG.
 | Asset | Format | Notes |
 |---|---|---|
 | Logo (supplied 2026-12-30) | SVG | `public/brand/AEVRYN_logo.svg`, `AEVRYN_symbol.svg`, `AEVRYN_logo_with_background.svg`. Used as-is |
+| Logo without tagline (supplied 2027-01-01) | SVG | `AEVRYN_symbol_wordmark_horizontal.svg` (site header), `AEVRYN_symbol_wordmark_stacked.svg`. Used as-is |
 | Still wanted: light logo variant | SVG | Ivory/light version for Ink surfaces; until then Ink uses the symbol or the background panel |
 | Hero photo | JPEG or PNG, 4:5, at least 1600 × 2000 | Usage rights confirmed |
 | Portraits of Divyani and Rudransh | JPEG or PNG, 4:5, at least 1600 × 2000 each | Usage rights confirmed |

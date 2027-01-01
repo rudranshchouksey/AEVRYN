@@ -29,7 +29,13 @@ const TOKENS = join("src", "styles", "tokens.css");
 // Official logo artwork, supplied as-is. Its gradient colours are part of the
 // approved artwork, not site styling, so the palette check skips these files only.
 const LOGO_ARTWORK = new Set(
-  ["AEVRYN_logo.svg", "AEVRYN_symbol.svg", "AEVRYN_logo_with_background.svg"].map((f) => join("public", "brand", f)),
+  [
+    "AEVRYN_logo.svg",
+    "AEVRYN_symbol.svg",
+    "AEVRYN_logo_with_background.svg",
+    "AEVRYN_symbol_wordmark_horizontal.svg",
+    "AEVRYN_symbol_wordmark_stacked.svg",
+  ].map((f) => join("public", "brand", f)),
 );
 const SKIP_DIRS = new Set(["node_modules", ".next"]);
 const EXT = /\.(tsx?|jsx?|mjs|css|svg|json|md|mdx|html)$/;

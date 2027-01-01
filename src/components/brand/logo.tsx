@@ -38,16 +38,16 @@ export function Logo({
 }
 
 /**
- * Site-chrome logo that follows the page theme: the full stacked logo on the
- * light theme, the standalone symbol on the dark theme (the full logo's ink
+ * Site-chrome logo that follows the page theme: the horizontal logo on the
+ * light theme, the standalone symbol on the dark theme (the horizontal logo's ink
  * wordmark cannot be read on Ink, and the artwork is never recoloured).
  * Switching is pure CSS (see .logo-theme-* in globals.css), so there is no
  * flash or layout shift before hydration.
  */
-export function ThemedLogo({ fullClassName, symbolClassName }: { fullClassName: string; symbolClassName: string }) {
+export function ThemedLogo({ horizontalClassName, symbolClassName }: { horizontalClassName: string; symbolClassName: string }) {
   return (
     <span className="inline-flex items-center">
-      <Logo variant="full" alt={brand.name} eager className={cn("logo-theme-light", fullClassName)} />
+      <Logo variant="horizontal" alt={brand.name} eager className={cn("logo-theme-light", horizontalClassName)} />
       <Logo variant="symbol" alt={brand.name} eager className={cn("logo-theme-dark", symbolClassName)} />
     </span>
   );

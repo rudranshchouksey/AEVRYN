@@ -82,7 +82,8 @@ export function SiteHeader() {
       >
         <div className="container-site flex h-18 items-center justify-between lg:h-22">
           <Link href="/" aria-label={`${brand.name} — home`} className="-m-2 p-2">
-            <ThemedLogo fullClassName="h-14 lg:h-16" symbolClassName="h-8 lg:h-9" />
+            {/* -ml-1 offsets the clear space built into the file, so the symbol sits on the page margin. */}
+            <ThemedLogo horizontalClassName="-ml-1 h-10 lg:h-12" symbolClassName="h-8 lg:h-9" />
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-4 lg:gap-8">
