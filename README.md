@@ -55,14 +55,20 @@ are all in place. Settings are listed in `.env.example`; the steps are in
   and Terms stay out of search engines and the sitemap, and Careers and Partners
   answer 404 with no footer link. All four are off
 - `src/content/careers/roles.ts` holds job openings (none yet)
-- `src/content/media.ts` holds the logo and photos (none yet); see `docs/asset-guide.md`
+- `src/content/media.ts` registers the approved logo files and the photos (none yet); see `docs/asset-guide.md`
 
 Remaining pre-launch work is listed in `docs/launch-requirements.md`.
 `/system` is an internal design-system reference — excluded from search.
+
+## Routes
+
+Public pages are in `src/app/(site)/`, which supplies the header and footer. The
+folder name is not part of any URL. `src/app/layout.tsx` holds only what every
+route shares.
 
 ## Content rules
 
 - Brand colours live only in `src/styles/tokens.css`; copy lives in `src/content/`.
 - Projects stay internal until their name is added to `approved` in `src/content/projects.ts` (the only switch).
 - FAQ answers render only when `confirmed: true`.
-- The logo is a text placeholder (`src/components/brand/wordmark.tsx`) until approved artwork is supplied — see `public/brand/logo/README.md`.
+- The approved logo files are in `public/brand/`. Draw them with `<Logo>` (`src/components/brand/logo.tsx`) and never recolour, crop or redraw them — see `public/brand/logo/README.md`.
