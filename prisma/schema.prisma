@@ -54,6 +54,11 @@ model User {
   settingsUpdated    CompanySetting[]
   clientsOwned       Client[]
   clientNotes        ClientNote[]
+  projectsOwned      Project[]        @relation("ProjectOwner")
+  projectsCreated    Project[]        @relation("ProjectCreator")
+  projectMemberships ProjectMember[]
+  tasksAssigned      Task[]           @relation("TaskAssignee")
+  tasksCreated       Task[]           @relation("TaskCreator")
 
   @@index([status])
   @@map("users")
@@ -295,6 +300,7 @@ model Client {
   primaryContact Contact?     @relation("PrimaryContact", fields: [primaryContactId], references: [id], onDelete: SetNull)
   contacts       Contact[]    @relation("ClientContacts")
   notes          ClientNote[]
+  projects       Project[]
 
   // The list is sorted by name; `id` keeps the order of equal names fixed between pages.
   @@index([name, id])
@@ -338,4 +344,109 @@ model ClientNote {
   @@index([clientId, createdAt, id])
   @@index([authorId])
   @@map("client_notes")
+}
+
+enum ProjectStatus {
+  PLANNING
+  NOT_STARTED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  BLOCKED
+  COMPLETED
+}
+
+/// Lowest first: lists sort by this order.
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+/// Work AEVRYN does, for a client or for itself. Archived, never deleted. Confidential, like Client.
+/// The migration also holds rules Prisma can't describe: dates in order, and `completedAt` set exactly when completed.
+model Project {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Shown as PRJ-0012. Given by the database and never reused, so numbers can have gaps.
+  number      Int           @unique @default(autoincrement())
+  name        String
+  description String?
+  /// Empty for AEVRYN's own work.
+  clientId    String?       @db.Uuid
+  /// Stays set if that account is deactivated, like members and assignees.
+  ownerId     String        @db.Uuid
+  createdById String        @db.Uuid
+  status      ProjectStatus
+  priority    Priority
+  startDate   DateTime?     @db.Date
+  targetDate  DateTime?     @db.Date
+  completedAt DateTime?     @db.Timestamptz(3)
+  /// As in Client. Changes to members raise it too.
+  version     Int           @default(1)
+  archivedAt  DateTime?     @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+
+  client    Client?         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  owner     User            @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  createdBy User            @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members   ProjectMember[]
+  tasks     Task[]
+
+  @@index([clientId])
+  @@index([ownerId])
+  @@index([status])
+  @@map("projects")
+}
+
+/// Who works on a project, besides its owner.
+model ProjectMember {
+  projectId String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([projectId, userId])
+  @@index([userId])
+  @@map("project_members")
+}
+
+/// A piece of work in a project. It never moves to another project. Archived, never deleted.
+model Task {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId   String     @db.Uuid
+  title       String
+  description String?
+  status      TaskStatus
+  priority    Priority
+  /// The project's owner or a member. The server checks that in the same transaction that sets this.
+  assigneeId  String?    @db.Uuid
+  createdById String     @db.Uuid
+  startDate   DateTime?  @db.Date
+  dueDate     DateTime?  @db.Date
+  completedAt DateTime?  @db.Timestamptz(3)
+  /// As in Client.
+  version     Int        @default(1)
+  archivedAt  DateTime?  @db.Timestamptz(3)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  assignee  User?   @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: Restrict)
+  createdBy User    @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([projectId, status])
+  @@index([assigneeId, status])
+  @@index([status, dueDate])
+  @@map("tasks")
 }

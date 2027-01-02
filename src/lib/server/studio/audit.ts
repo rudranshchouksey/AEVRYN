@@ -5,7 +5,7 @@ import { keyedHash } from "./request";
 
 /**
  * The activity log. This file is the only place that touches it, and it can
- * only add entries: there is deliberately no update or delete.
+ * only add and read entries: there is deliberately no update or delete.
  */
 export type AuditAction =
   | "auth.login"
@@ -31,10 +31,25 @@ export type AuditAction =
   | "contact.updated"
   | "contact.deleted"
   | "client_note.created"
-  | "client_note.deleted";
+  | "client_note.deleted"
+  | "project.created"
+  | "project.updated"
+  | "project.status_changed"
+  | "project.owner_changed"
+  | "project.member_added"
+  | "project.member_removed"
+  | "project.archived"
+  | "project.restored"
+  | "task.created"
+  | "task.updated"
+  | "task.status_changed"
+  | "task.priority_changed"
+  | "task.assigned"
+  | "task.archived"
+  | "task.restored";
 
-/** The only client and contact field names an entry can list. Their values are never logged. */
-const AUDIT_FIELDS = ["name", "kind", "relationship", "stage", "website", "country", "summary", "ownerId", "primaryContactId", "jobTitle", "email", "phone"] as const;
+/** The only field names of business records an entry can list. Their values are never logged. */
+const AUDIT_FIELDS = ["name", "kind", "relationship", "stage", "website", "country", "summary", "ownerId", "primaryContactId", "jobTitle", "email", "phone", "title", "description", "status", "priority", "clientId", "members", "assigneeId", "startDate", "targetDate", "dueDate"] as const;
 export type AuditField = (typeof AUDIT_FIELDS)[number];
 
 /**
@@ -49,7 +64,7 @@ type AuditDetails = {
   sessions?: number;
   /** From `keyedHash("email", …)`, for failed logins. Anything but a hash is dropped. */
   emailHash?: string;
-  /** Which client or contact fields changed: names only, never values. */
+  /** Which fields of a business record changed: names only, never values. */
   fields?: readonly AuditField[];
 };
 
@@ -58,7 +73,7 @@ export type AuditEntry = {
   outcome: AuditOutcome;
   /** Who did it; null when nobody is signed in. */
   actorId: string | null;
-  target?: { type: "user" | "invitation" | "role" | "client" | "contact" | "client_note"; id: string };
+  target?: { type: "user" | "invitation" | "role" | "client" | "contact" | "client_note" | "project" | "task"; id: string };
   details?: AuditDetails;
   /** From `clientIp()`. Only a keyed hash of it is saved, never the address. */
   ip: string | null;
@@ -105,4 +120,28 @@ export async function auditRefusal(entry: Omit<AuditEntry, "outcome">): Promise<
   } catch {
     console.error(JSON.stringify({ event: "studio.audit_failed", action: entry.action }));
   }
+}
+
+export type HistoryEntry = { id: string; action: string; fields: string[]; actor: string | null; /** The task's title as it is now. Null for the project itself. */ task: string | null; at: string };
+
+/** The newest changes to one project and its tasks, without refusals. The caller checks that the person may see them. */
+export async function readProjectHistory(projectId: string, limit: number): Promise<HistoryEntry[]> {
+  // Two halves, so each can use an index. `targetId` is text: converting the task's id, and not
+  // `targetId`, keeps the log's own index usable.
+  const rows = await getDb().$queryRaw<{ id: string; action: string; fields: unknown; actor: string | null; task: string | null; createdAt: Date }[]>`
+    SELECT h."id"::text AS "id", h."action", h."fields", u."name" AS "actor", h."task", h."createdAt"
+    FROM (
+      (SELECT a."id", a."action", a."metadata"->'fields' AS "fields", a."actorId", NULL::text AS "task", a."createdAt"
+       FROM "audit_logs" a
+       WHERE a."targetType" = 'project' AND a."targetId" = ${projectId} AND a."outcome" = 'SUCCESS'
+       ORDER BY a."createdAt" DESC, a."id" LIMIT ${limit}::int)
+      UNION ALL
+      (SELECT a."id", a."action", a."metadata"->'fields', a."actorId", t."title", a."createdAt"
+       FROM "tasks" t JOIN "audit_logs" a ON a."targetType" = 'task' AND a."targetId" = t."id"::text
+       WHERE t."projectId" = ${projectId}::uuid AND a."outcome" = 'SUCCESS'
+       ORDER BY a."createdAt" DESC, a."id" LIMIT ${limit}::int)
+    ) h
+    LEFT JOIN "users" u ON u."id" = h."actorId"
+    ORDER BY h."createdAt" DESC, h."id" LIMIT ${limit}::int`;
+  return rows.map(({ createdAt, fields, ...row }) => ({ ...row, fields: Array.isArray(fields) ? fields.filter((field) => typeof field === "string") : [], at: createdAt.toISOString() }));
 }
