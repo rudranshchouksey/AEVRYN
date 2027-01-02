@@ -6,6 +6,8 @@
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
+  // Lets plain Node run prisma/seed.mjs without a build step.
+  importFileExtension = "ts"
 }
 
 datasource db {
