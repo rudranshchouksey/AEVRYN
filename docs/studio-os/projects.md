@@ -3,6 +3,7 @@
 Projects are under `/admin/projects`, and tasks under `/admin/tasks`. Every task
 belongs to one project. A project can belong to a client from `clients.md`, or to
 nobody when it's AEVRYN's own work. Logging in and roles are in `authentication.md`.
+Partners and creators on a project are in `people.md`, and its money in `finance.md`.
 
 **Use made-up data only until the Phase 8 tests are done.** The public website must
 never read any of this. Its own project list, `src/content/projects.ts`, is separate.
@@ -61,6 +62,11 @@ never see which client a project is for.
   chosen. Someone deactivated later stays, and so do their tasks.
 - Someone with unfinished tasks in a project can't be removed from it until those
   tasks are given to someone else.
+- **The client can never be changed once the project has had an invoice issued.** Cancelling
+  the invoice doesn't unlock it. Drafts don't count. The server checks this while holding
+  the project's row, which issuing an invoice also holds, so the two can't happen at once.
+  Everything else can still be edited. If the client was wrong, cancel the invoice and
+  start a new project.
 - **Archiving** makes a project and its tasks read-only and takes them out of the
   normal lists. Projects are never deleted.
 
@@ -163,7 +169,8 @@ with `lockProject()` first, and call `audit()` with ids and field names only.
 
 Entries hold who, what, when, the record's id, the names of changed fields and the
 keyed IP hash. They never hold values. One save can add several entries. A project's
-History shows the latest 20 for it and its tasks, without refusals. Task titles there
+History shows the latest 20 for it, its tasks and its collaborators (see `people.md`),
+without refusals. Task titles there
 are the current ones.
 
 ## Database

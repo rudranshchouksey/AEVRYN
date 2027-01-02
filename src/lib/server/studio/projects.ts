@@ -202,7 +202,12 @@ export const updateProject = (id: string, version: number, form: ProjectInput) =
     const removed = project.memberIds.filter((userId) => !input.memberIds.includes(userId));
     if (!fields.length && !newStatus && !newOwner && !added.length && !removed.length) throw new NothingChanged("There are no changes to save.");
 
-    if (fields.includes("clientId")) await assertClient(tx, actor, input.clientId);
+    if (fields.includes("clientId")) {
+      // Ever issued, so cancelled ones count: `issuedAt` is never emptied, and an issued invoice never changes
+      // project. Issuing holds this project's row too, so the answer can't change before this is saved.
+      if (await tx.invoice.count({ where: { projectId: id, issuedAt: { not: null } } })) throw new NothingChanged("This project has been invoiced, so its client can't be changed.");
+      await assertClient(tx, actor, input.clientId);
+    }
     // People who were already part of it may stay, even if they were deactivated since.
     const before = [project.ownerId, ...project.memberIds];
     const after = [input.ownerId, ...input.memberIds];

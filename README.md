@@ -71,8 +71,10 @@ route shares.
 `/admin` is AEVRYN’s internal workspace, still in development. The public site
 builds and runs without its settings. Setup, roles, invitations and password
 resets are explained in `docs/studio-os/authentication.md`, clients, contacts and
-notes in `docs/studio-os/clients.md`, and projects and tasks in
-`docs/studio-os/projects.md`.
+notes in `docs/studio-os/clients.md`, projects and tasks in
+`docs/studio-os/projects.md`, team details, partners and creators in
+`docs/studio-os/people.md`, and invoices, expenses and reports in
+`docs/studio-os/finance.md`.
 
 ## Content rules
 

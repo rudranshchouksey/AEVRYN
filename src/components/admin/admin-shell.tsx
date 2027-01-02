@@ -10,10 +10,16 @@ import type { PermissionKey } from "@/lib/studio/access";
 const links = [
   { name: "Dashboard", href: "/admin/dashboard", permission: "dashboard.view" },
   { name: "Clients", href: "/admin/clients", permission: "clients.view" },
+  { name: "Partners", href: "/admin/partners", permission: "partners.view" },
+  { name: "Creators", href: "/admin/creators", permission: "creators.view" },
   { name: "Projects", href: "/admin/projects", permission: "projects.view" },
   { name: "Tasks", href: "/admin/tasks", permission: "tasks.view" },
   { name: "My tasks", href: "/admin/tasks/mine", permission: "tasks.view" },
   { name: "Team", href: "/admin/users", permission: "users.view" },
+  { name: "Finance", href: "/admin/finance", permission: "finance.view" },
+  { name: "Invoices", href: "/admin/finance/invoices", permission: "invoices.view" },
+  { name: "Expenses", href: "/admin/finance/expenses", permission: "expenses.view" },
+  { name: "Reports", href: "/admin/finance/reports", permission: "reports.view" },
 ] as const satisfies { name: string; href: string; permission: PermissionKey }[];
 
 /**

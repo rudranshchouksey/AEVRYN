@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ArchiveControls } from "@/components/admin/archive-controls";
 import { ArchivedBadge } from "@/components/admin/client-badges";
+import { Collaborators } from "@/components/admin/collaborators";
 import { LocalTime } from "@/components/admin/local-time";
 import { ProjectHistory } from "@/components/admin/project-history";
+import { ProjectMoney } from "@/components/admin/project-money";
 import { TaskRows } from "@/components/admin/task-rows";
 import { PriorityBadge, Progress, ProjectStatusBadge } from "@/components/admin/work-badges";
 import { Crumbs, Day, Empty, Fact, PersonName, Row } from "@/components/admin/work-parts";
@@ -13,6 +15,9 @@ import { ButtonLink } from "@/components/ui/button";
 import { requirePermission } from "@/lib/server/studio/access";
 import { readProjectHistory } from "@/lib/server/studio/audit";
 import { idSchema } from "@/lib/server/studio/client-input";
+import { listCollaborationHistory, listCollaborators } from "@/lib/server/studio/collaborations";
+import { findCreatorOptions } from "@/lib/server/studio/creators";
+import { findPartnerOptions } from "@/lib/server/studio/partners";
 import { countTasks, getProject, takesTasks } from "@/lib/server/studio/projects";
 import { listNextTasks } from "@/lib/server/studio/tasks";
 import { emptyTaskCriteria, isClosed, reference, TASK_STATUSES, type TaskCriteria, taskListPath } from "@/lib/studio/projects";
@@ -30,10 +35,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const project = await getProject(access, id.data);
   if (!project) notFound();
   const seesTasks = access.permissions.has("tasks.view");
-  const [counts, next, history] = await Promise.all([countTasks(project.id), seesTasks ? listNextTasks(project.id, NEXT_TASKS) : [], readProjectHistory(project.id, HISTORY)]);
-
+  const seesPartners = access.permissions.has("partners.view");
+  const seesCreators = access.permissions.has("creators.view");
   // These only decide what to show. The server checks every change again.
   const canManage = access.permissions.has("projects.manage");
+  const canAddPeople = canManage && !project.archivedAt;
+  const [counts, next, changes, events, collaborators, partners, creators] = await Promise.all([
+    countTasks(project.id),
+    seesTasks ? listNextTasks(project.id, NEXT_TASKS) : [],
+    readProjectHistory(project.id, HISTORY),
+    listCollaborationHistory(access, project.id, HISTORY),
+    listCollaborators(access, project.id),
+    canAddPeople && seesPartners ? findPartnerOptions("") : undefined,
+    canAddPeople && seesCreators ? findCreatorOptions("") : undefined,
+  ]);
+  // Both are ISO times, so they compare as text.
+  const history = [...changes, ...events].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0)).slice(0, HISTORY);
   const canAddTasks = access.permissions.has("tasks.manage") && takesTasks(project);
   const archived = project.archivedAt !== null;
   const tasksPath = (filter: Partial<TaskCriteria>) => taskListPath({ ...emptyTaskCriteria, project: project.id, status: "any", ...filter });
@@ -168,11 +185,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         )}
       </section>
 
+      {(seesPartners || seesCreators) && <Collaborators projectId={project.id} collaborators={collaborators} choices={{ ...(partners && { partner: partners }), ...(creators && { creator: creators }) }} />}
+      {access.permissions.has("finance.view") && <ProjectMoney projectId={project.id} permissions={access.permissions} archived={archived} />}
+
       <section aria-labelledby="history" className="mt-12">
         <h2 id="history" className="text-display-sm">
           History
         </h2>
-        <p className="mt-2 text-fg-muted">The latest {HISTORY} changes to this project and its tasks.</p>
+        <p className="mt-2 text-fg-muted">The latest {HISTORY} changes to this project, its tasks and the people working on it.</p>
         <ProjectHistory entries={history} />
       </section>
     </AdminShell>

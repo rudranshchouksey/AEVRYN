@@ -104,7 +104,7 @@ never its details.
 | `studio.misconfigured` | A setting is missing or invalid. It is named, without its value |
 | `studio.login_error`, `studio.account_change_error`, `studio.invitation_…_error`, `studio.reset_…error` | That step failed, usually because the database couldn't be reached |
 | `studio.client_change_error`, `studio.client_list_error` | The same, for clients, contacts and notes |
-| `studio.work_change_error`, `studio.work_list_error` | The same, for projects and tasks |
+| `studio.work_change_error`, `studio.work_list_error` | The same, for projects, tasks, people and finance |
 | `studio.audit_failed` | Something was refused, but the refusal couldn't be recorded |
 | `studio.login_limit_cleanup_failed` | Old counters stay a little longer. Harmless |
 

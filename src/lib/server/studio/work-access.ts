@@ -43,7 +43,7 @@ export const toDay = (date: Date | null) => date?.toISOString().slice(0, 10) ?? 
 export const fromDay = (day: string | null) => (day ? new Date(`${day}T00:00:00Z`) : null);
 
 /**
- * For every change to projects and tasks. It follows the same rules as
+ * For every change to projects, tasks, people and finance. It follows the same rules as
  * `changeClients`: access is read again inside the transaction, and the change
  * is saved together with its activity log entries or not at all. Throws
  * ForbiddenError when refused, after recording it.
@@ -69,7 +69,7 @@ export async function changeWork<T>(permission: PermissionKey, action: AuditActi
         },
       });
       // Undoes the change: nothing may happen without a record of it.
-      if (!recorded) throw new Error("Project or task change was not audited");
+      if (!recorded) throw new Error("Change was not audited");
       return result;
     });
   } catch (error) {
