@@ -51,7 +51,7 @@ function toAccess(rows: AccessRow[]) {
  * clock_timestamp(), not now(): inside a transaction now() stays at its start, so
  * a session that expired while waiting for the account lock would still count.
  */
-async function readAccess(db: Db, sessionId: string): Promise<StudioAccess | null> {
+export async function readAccess(db: Db, sessionId: string): Promise<StudioAccess | null> {
   const access = toAccess(
     await db.$queryRaw<AccessRow[]>`
     SELECT ${columns}
