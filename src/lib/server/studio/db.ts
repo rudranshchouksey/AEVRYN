@@ -15,6 +15,17 @@ function createClient() {
 /** What queries accept: the client itself, or an open transaction. */
 export type Db = Prisma.TransactionClient;
 
+/** Any fixed number works, as long as nothing else in this database uses it. */
+const ACCOUNT_LOCK = 7_316_482;
+
+/**
+ * Makes account changes run one at a time. Call it first inside a transaction;
+ * the lock is released when that transaction ends, however it ends.
+ */
+export async function lockAccounts(tx: Db): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ACCOUNT_LOCK}::bigint)`;
+}
+
 // In development, modules reload on every edit; reusing one client avoids piling up connections.
 const store = globalThis as unknown as { studioDb?: PrismaClient };
 

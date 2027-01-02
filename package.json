@@ -16,7 +16,8 @@
     "content:pending": "node scripts/list-pending-content.mjs",
     "db:validate": "prisma validate --config prisma7.config.ts",
     "db:generate": "prisma generate --config prisma7.config.ts",
-    "db:seed": "node prisma/seed.mjs"
+    "db:seed": "node prisma/seed.mjs",
+    "admin:create-first": "node scripts/create-super-admin.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

@@ -5,7 +5,7 @@ import { cache } from "react";
 import { type Access, canGrantRole, canManageAccount, type PermissionKey, type RoleKey } from "@/lib/studio/access";
 import { type AuditAction, type AuditEntry, auditRefusal, writeAudit } from "./audit";
 import { getAuth } from "./auth";
-import { type Db, getDb } from "./db";
+import { type Db, getDb, lockAccounts } from "./db";
 import { clientIp } from "./request";
 
 /**
@@ -81,9 +81,6 @@ export async function requirePermission(permission: PermissionKey): Promise<Stud
   return access;
 }
 
-/** Any fixed number works, as long as nothing else in this database uses it. */
-const ACCOUNT_LOCK = 7_316_482;
-
 export type AccountChange = {
   tx: Db;
   actor: StudioAccess;
@@ -106,7 +103,7 @@ export async function changeAccounts<T>(permission: PermissionKey, action: Audit
 
   try {
     return await getDb().$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ACCOUNT_LOCK}::bigint)`;
+      await lockAccounts(tx);
       const actor = await readAccess(tx, signedIn.sessionId);
       if (!actor) throw new ForbiddenError("session-ended");
       if (!actor.permissions.has(permission)) throw new ForbiddenError("missing-permission");

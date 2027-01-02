@@ -14,6 +14,7 @@ export type AuditAction =
   | "invitation.created"
   | "invitation.accepted"
   | "invitation.revoked"
+  | "user.created"
   | "user.role_granted"
   | "user.role_removed"
   | "user.activated"
