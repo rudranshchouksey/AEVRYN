@@ -4,8 +4,8 @@
 // Better Auth 1.7.32 requires. Don't rename or remove those.
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider            = "prisma-client"
+  output              = "../generated/prisma"
   // Lets plain Node run prisma/seed.mjs without a build step.
   importFileExtension = "ts"
 }
@@ -52,6 +52,8 @@ model User {
   invitationAccepted Invitation?      @relation("InvitationAccepter")
   auditEntries       AuditLog[]
   settingsUpdated    CompanySetting[]
+  clientsOwned       Client[]
+  clientNotes        ClientNote[]
 
   @@index([status])
   @@map("users")
@@ -249,4 +251,91 @@ model CompanySetting {
   updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: Restrict)
 
   @@map("company_settings")
+}
+
+enum ClientKind {
+  COMPANY
+  INDIVIDUAL
+}
+
+enum ClientRelationship {
+  CLIENT
+  /// A specialist AEVRYN works with, rather than for.
+  PARTNER
+}
+
+enum ClientStage {
+  LEAD
+  ACTIVE
+  PAST
+}
+
+/// A client or partner. Archived, never deleted. Confidential: the public website must never read this or the two tables below.
+model Client {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String
+  kind             ClientKind
+  relationship     ClientRelationship
+  stage            ClientStage
+  website          String?
+  country          String?
+  summary          String?
+  /// The team member who looks after them. Stays set if that account is deactivated.
+  ownerId          String?            @db.Uuid
+  /// The main contact. The database can't check that they belong to this client, so the server must,
+  /// in the same transaction that sets this. Deleting the contact empties it.
+  primaryContactId String?            @unique @db.Uuid
+  /// Goes up by one on every change. An edit is saved only if this is still the number the editor first saw.
+  version          Int                @default(1)
+  archivedAt       DateTime?          @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @db.Timestamptz(3)
+
+  owner          User?        @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  primaryContact Contact?     @relation("PrimaryContact", fields: [primaryContactId], references: [id], onDelete: SetNull)
+  contacts       Contact[]    @relation("ClientContacts")
+  notes          ClientNote[]
+
+  // The list is sorted by name; `id` keeps the order of equal names fixed between pages.
+  @@index([name, id])
+  @@index([stage, name, id])
+  @@index([ownerId])
+  @@map("clients")
+}
+
+/// Someone at a client. Unlike clients, contacts can be permanently deleted: these are other people's personal details.
+model Contact {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId  String   @db.Uuid
+  name      String
+  jobTitle  String?
+  /// Always stored in lower case. Not unique: one person can work with several clients.
+  email     String?
+  phone     String?
+  /// As in Client.
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  client     Client  @relation("ClientContacts", fields: [clientId], references: [id], onDelete: Restrict)
+  primaryFor Client? @relation("PrimaryContact")
+
+  @@index([clientId, name, id])
+  @@map("contacts")
+}
+
+/// A dated note about a client. Added or deleted, never edited.
+model ClientNote {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId  String   @db.Uuid
+  authorId  String   @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  author User   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([clientId, createdAt, id])
+  @@index([authorId])
+  @@map("client_notes")
 }

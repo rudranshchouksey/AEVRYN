@@ -18,8 +18,8 @@ const roles = Object.entries(ROLES).map(([key, role]) => ({ key, ...role }));
 const linkCount = roles.reduce((total, role) => total + role.permissions.length, 0);
 
 // The approved totals. If access.ts changes, this stops until they are reviewed and updated.
-if (roles.length !== 6 || permissions.length !== 12 || linkCount !== 34) {
-  throw new Error(`Expected 6 roles, 12 permissions and 34 links; access.ts has ${roles.length}, ${permissions.length} and ${linkCount}.`);
+if (roles.length !== 6 || permissions.length !== 13 || linkCount !== 37) {
+  throw new Error(`Expected 6 roles, 13 permissions and 37 links; access.ts has ${roles.length}, ${permissions.length} and ${linkCount}.`);
 }
 
 if (!process.argv.includes("--apply")) {

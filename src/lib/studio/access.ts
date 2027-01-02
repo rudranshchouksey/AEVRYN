@@ -13,7 +13,8 @@ export const PERMISSIONS = {
   "users.manage": "Assign roles, activate or deactivate accounts, and revoke sessions",
   "roles.view": "See roles and their permissions",
   "roles.manage": "Change what a role can do",
-  "clients.view": "See clients",
+  "clients.view": "See clients, their contacts and notes",
+  "clients.manage": "Add and change clients, contacts and notes",
   "projects.view": "See projects",
   "content.manage": "Manage website content",
   "audit_logs.view": "See the activity log",
@@ -38,8 +39,8 @@ export const ROLES = {
   },
   project_manager: {
     name: "Project Manager",
-    description: "Sees the team, clients and projects",
-    permissions: ["dashboard.view", "users.view", "clients.view", "projects.view"],
+    description: "Manages clients, and sees the team and projects",
+    permissions: ["dashboard.view", "users.view", "clients.view", "clients.manage", "projects.view"],
   },
   team_member: {
     name: "Team Member",
