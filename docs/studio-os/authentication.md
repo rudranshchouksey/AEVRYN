@@ -1,7 +1,7 @@
 # Studio OS: accounts and access
 
 Studio OS is AEVRYN's internal workspace, under `/admin`. This guide covers
-logging in, roles, invitations and password resets. The public site doesn't use
+logging in, roles, invitations and password resets. Clients are in `clients.md`. The public site doesn't use
 any of it, and builds and runs without its settings.
 
 ## Where things are
@@ -20,8 +20,9 @@ any of it, and builds and runs without its settings.
 
 ## Set up an environment
 
-Give each environment its own database and its own secret. Node.js 22.18 or newer
-is needed for the seed and setup commands.
+Local development and Production share one Neon database on purpose, so a migration,
+the seed or an account change made from either one affects both. Node.js 22.18 or
+newer is needed for the seed and setup commands.
 
 1. Put `DATABASE_URL`, `DIRECT_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in
    `.env` (see `.env.example`). `BETTER_AUTH_URL` is the site's address without a
@@ -101,6 +102,7 @@ never its details.
 |---|---|
 | `studio.misconfigured` | A setting is missing or invalid. It is named, without its value |
 | `studio.login_error`, `studio.account_change_error`, `studio.invitation_…_error`, `studio.reset_…error` | That step failed, usually because the database couldn't be reached |
+| `studio.client_change_error`, `studio.client_list_error` | The same, for clients, contacts and notes |
 | `studio.audit_failed` | Something was refused, but the refusal couldn't be recorded |
 | `studio.login_limit_cleanup_failed` | Old counters stay a little longer. Harmless |
 

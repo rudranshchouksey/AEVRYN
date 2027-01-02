@@ -21,7 +21,21 @@ export type AuditAction =
   | "user.deactivated"
   | "user.sessions_revoked"
   | "user.password_reset_issued"
-  | "user.password_reset";
+  | "user.password_reset"
+  | "client.created"
+  | "client.updated"
+  | "client.archived"
+  | "client.restored"
+  | "client.primary_contact_changed"
+  | "contact.created"
+  | "contact.updated"
+  | "contact.deleted"
+  | "client_note.created"
+  | "client_note.deleted";
+
+/** The only client and contact field names an entry can list. Their values are never logged. */
+const AUDIT_FIELDS = ["name", "kind", "relationship", "stage", "website", "country", "summary", "ownerId", "primaryContactId", "jobTitle", "email", "phone"] as const;
+export type AuditField = (typeof AUDIT_FIELDS)[number];
 
 /**
  * The only details an entry can hold. Anything else is dropped, so a password,
@@ -35,6 +49,8 @@ type AuditDetails = {
   sessions?: number;
   /** From `keyedHash("email", …)`, for failed logins. Anything but a hash is dropped. */
   emailHash?: string;
+  /** Which client or contact fields changed: names only, never values. */
+  fields?: readonly AuditField[];
 };
 
 export type AuditEntry = {
@@ -42,7 +58,7 @@ export type AuditEntry = {
   outcome: AuditOutcome;
   /** Who did it; null when nobody is signed in. */
   actorId: string | null;
-  target?: { type: "user" | "invitation" | "role"; id: string };
+  target?: { type: "user" | "invitation" | "role" | "client" | "contact" | "client_note"; id: string };
   details?: AuditDetails;
   /** From `clientIp()`. Only a keyed hash of it is saved, never the address. */
   ip: string | null;
@@ -56,7 +72,7 @@ const hashOnly = (value: string | undefined) => (value && /^[0-9a-f]{64}$/.test(
  * entry together with the change it describes: both happen, or neither does.
  */
 export async function writeAudit(db: Db, entry: AuditEntry): Promise<void> {
-  const { reason, permission, role, sessions, emailHash } = entry.details ?? {};
+  const { reason, permission, role, sessions, emailHash, fields } = entry.details ?? {};
   await db.auditLog.create({
     data: {
       action: entry.action,
@@ -70,6 +86,7 @@ export async function writeAudit(db: Db, entry: AuditEntry): Promise<void> {
         role: text(role),
         sessions: typeof sessions === "number" ? sessions : undefined,
         emailHash: hashOnly(emailHash),
+        fields: fields && AUDIT_FIELDS.filter((field) => fields.includes(field)),
       },
       // Its own purpose, so it can't be matched with the login limits' hashes.
       ipAddress: entry.ip ? keyedHash("audit-ip", entry.ip) : null,
