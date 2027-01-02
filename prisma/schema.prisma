@@ -1,0 +1,250 @@
+// AEVRYN Studio OS database.
+// The database address is set in prisma7.config.ts, never here.
+// User, Session, Account, Verification and RateLimit carry the fields that
+// Better Auth 1.7.32 requires. Don't rename or remove those.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// There is no "invited" status: an account exists only once its invitation is accepted.
+enum UserStatus {
+  ACTIVE
+  DEACTIVATED
+}
+
+enum AuditOutcome {
+  SUCCESS
+  FAILURE
+  /// Refused by a permission check.
+  DENIED
+}
+
+/// People are never hard-deleted: they are deactivated, then anonymised, so the audit history stays whole.
+model User {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String
+  /// Always stored in lower case.
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  image         String?
+  /// No default on purpose: code that forgets to set it fails instead of creating an active account.
+  status        UserStatus
+  lastLoginAt   DateTime?  @db.Timestamptz(3)
+  deactivatedAt DateTime?  @db.Timestamptz(3)
+  anonymisedAt  DateTime?  @db.Timestamptz(3)
+  createdAt     DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime   @updatedAt @db.Timestamptz(3)
+
+  sessions           Session[]
+  accounts           Account[]
+  roles              UserRole[]       @relation("UserRoles")
+  rolesAssigned      UserRole[]       @relation("RoleAssigner")
+  invitationsSent    Invitation[]     @relation("Inviter")
+  invitationsRevoked Invitation[]     @relation("InvitationRevoker")
+  invitationAccepted Invitation?      @relation("InvitationAccepter")
+  auditEntries       AuditLog[]
+  settingsUpdated    CompanySetting[]
+
+  @@index([status])
+  @@map("users")
+}
+
+/// The six roles in src/lib/studio/access.ts. `key` is what code checks; `name` is only a label.
+model Role {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String   @unique
+  name        String   @unique
+  description String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  users       UserRole[]
+  permissions RolePermission[]
+  invitations Invitation[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String   @unique
+  description String
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String   @db.Uuid
+  roleId       String   @db.Uuid
+  /// Empty only for the first Super Admin, who is created by the setup command.
+  assignedById String?  @db.Uuid
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  user       User  @relation("UserRoles", fields: [userId], references: [id], onDelete: Cascade)
+  role       Role  @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  assignedBy User? @relation("RoleAssigner", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@unique([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  roleId       String   @db.Uuid
+  permissionId String   @db.Uuid
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+/// Better Auth stores `token` unhashed; the browser cookie also needs a signature made with BETTER_AUTH_SECRET.
+model Session {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  token     String   @unique
+  userId    String   @db.Uuid
+  expiresAt DateTime @db.Timestamptz(3)
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// A way to sign in. Phase 1 uses only email and password: `password` holds the scrypt hash and the OAuth fields stay empty.
+model Account {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId             String
+  providerId            String
+  userId                String    @db.Uuid
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+/// Password resets. Better Auth must run with `verification.storeIdentifier: "hashed"`, because `identifier` contains the token.
+model Verification {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}
+
+/// One-time, 72-hour invitations. Pending means not accepted, not revoked and not expired.
+model Invitation {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Always stored in lower case.
+  email          String
+  /// SHA-256 of the token. The token itself is never stored.
+  tokenHash      String    @unique
+  roleId         String    @db.Uuid
+  invitedById    String    @db.Uuid
+  expiresAt      DateTime  @db.Timestamptz(3)
+  acceptedAt     DateTime? @db.Timestamptz(3)
+  acceptedUserId String?   @unique @db.Uuid
+  revokedAt      DateTime? @db.Timestamptz(3)
+  revokedById    String?   @db.Uuid
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+
+  role         Role  @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  invitedBy    User  @relation("Inviter", fields: [invitedById], references: [id], onDelete: Restrict)
+  acceptedUser User? @relation("InvitationAccepter", fields: [acceptedUserId], references: [id], onDelete: Restrict)
+  revokedBy    User? @relation("InvitationRevoker", fields: [revokedById], references: [id], onDelete: Restrict)
+
+  @@index([email])
+  @@index([roleId])
+  @@index([invitedById])
+  @@index([expiresAt])
+  @@map("invitations")
+}
+
+/// Login attempt counters, per IP and per account. Account keys use a hash of the email, never the email itself.
+model RateLimit {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String @unique
+  count       Int
+  /// Milliseconds since 1970, as Better Auth expects.
+  lastRequest BigInt
+
+  @@index([lastRequest])
+  @@map("rate_limits")
+}
+
+/// Append-only: application code may create and read entries, never update or delete them.
+/// Never store passwords, tokens, cookies or request bodies in `metadata`.
+model AuditLog {
+  id         String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// For example "user.role_granted".
+  action     String
+  outcome    AuditOutcome
+  /// Empty when nobody is signed in, such as a failed login.
+  actorId    String?      @db.Uuid
+  targetType String?
+  targetId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime     @default(now()) @db.Timestamptz(3)
+
+  // Restrict: removing a person must never change or erase their history.
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId, createdAt])
+  @@map("audit_logs")
+}
+
+/// One row per setting. Never store secrets here.
+model CompanySetting {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String   @unique
+  value       Json
+  updatedById String?  @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@map("company_settings")
+}
