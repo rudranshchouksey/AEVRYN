@@ -1,21 +1,16 @@
 "use client";
 
-import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
-import { checkInvitation, type InvitationCheck, join, type JoinState } from "@/app/admin/invite/actions";
+import { useActionState, useState } from "react";
+import { checkInvitation, join, type JoinState } from "@/app/admin/invite/actions";
 import { control, PasswordField } from "@/components/admin/password-field";
 import { SubmitButton } from "@/components/admin/submit-button";
+import { useLinkCheck, useLinkToken } from "@/components/admin/use-link";
 import { ErrorText } from "@/components/contact/fields";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-const onHashChange = (changed: () => void) => {
-  window.addEventListener("hashchange", changed);
-  return () => window.removeEventListener("hashchange", changed);
-};
-
-/** Reads the token after the link's `#`, which only the browser can see. */
 export function AcceptInvitation() {
-  const token = useSyncExternalStore(onHashChange, () => window.location.hash.slice(1), () => null);
+  const token = useLinkToken();
   return (
     <>
       <h1 className="text-display-md">Join Studio OS</h1>
@@ -26,20 +21,7 @@ export function AcceptInvitation() {
 }
 
 function Invitation({ token }: { token: string }) {
-  const [check, setCheck] = useState<InvitationCheck | null>(null);
-  useEffect(() => {
-    let current = true;
-    const form = new FormData();
-    form.set("token", token);
-    checkInvitation(form).then(
-      (result) => current && setCheck(result),
-      () => current && setCheck({ ok: false, message: "Studio OS can't be reached. Check your connection, then reload the page." }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [token]);
-
+  const check = useLinkCheck(token, checkInvitation);
   return (
     <>
       {/* Always present, so screen readers announce the answer. */}

@@ -1,23 +1,18 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
 import { type Access, canGrantRole } from "@/lib/studio/access";
 import { assertCanGrant, changeAccounts, ForbiddenError } from "./access";
 import { NothingChanged } from "./accounts";
 import { auditRefusal, writeAudit } from "./audit";
 import { createAccount, hashPassword } from "./credentials";
 import { type Db, getDb, lockAccounts } from "./db";
-import { studioEnv } from "./env";
+import { hashToken, linkTo, newToken } from "./links";
 import { clientIp } from "./request";
 
 /**
  * Invitations: the only way to join Studio OS. Whoever invites someone gets a
- * link to pass on. It is shown once, works once and lasts 72 hours. Its token
- * follows the `#`, which browsers never send to a server, so it can't end up in
- * access logs. The database holds only the token's hash.
+ * link to pass on. It is shown once, works once and lasts 72 hours.
  */
 const VALID_FOR_MS = 72 * 60 * 60 * 1000;
-
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /** Not accepted, cancelled or expired. */
 const open = () => ({ acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } });
@@ -54,13 +49,13 @@ export const createInvitation = (email: string, roleKey: string) =>
       await audit({ action: "invitation.revoked", target: { type: "invitation", id: invitation.id }, details: { reason: "replaced" } });
     }
 
-    const token = randomBytes(32).toString("base64url");
+    const token = newToken();
     const { id } = await tx.invitation.create({
       data: { email, roleId: role.id, invitedById: actor.userId, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + VALID_FOR_MS) },
       select: { id: true },
     });
     await audit({ action: "invitation.created", target: { type: "invitation", id }, details: { role: role.key } });
-    return { id, link: new URL(`/admin/invite#${token}`, studioEnv().BETTER_AUTH_URL).href };
+    return { id, link: linkTo("/admin/invite", token) };
   });
 
 export const cancelInvitation = (id: string) =>

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { ForbiddenError } from "@/lib/server/studio/access";
 import { emailSchema } from "@/lib/server/studio/credentials";
 import * as invitations from "@/lib/server/studio/invitations";
+import * as resets from "@/lib/server/studio/password-resets";
 import { changeRole, deactivate, NothingChanged, reactivate, signOutEverywhere } from "@/lib/server/studio/accounts";
 
 const changeSchema = z.discriminatedUnion("change", [
@@ -103,4 +104,16 @@ export async function cancelInvitation(id: string): Promise<AccountChangeResult>
   }
   revalidatePath("/admin/users");
   return { ok: true, message: "Invitation cancelled. Its link no longer works." };
+}
+
+export type ResetLinkResult = { link?: string; message?: string };
+
+export async function createResetLink(userId: string): Promise<ResetLinkResult> {
+  const parsed = z.uuid().safeParse(userId);
+  if (!parsed.success) return { message: "That change isn't valid. Reload the page and try again." };
+  try {
+    return { link: await resets.createResetLink(parsed.data) };
+  } catch (error) {
+    return { message: `No link created: ${refusal(error, "reset-link")}` };
+  }
 }

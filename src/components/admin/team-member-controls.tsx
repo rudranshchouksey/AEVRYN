@@ -1,17 +1,26 @@
 "use client";
 
 import { startTransition, useActionState, useId, useRef, useState } from "react";
-import { type AccountChangeInput, changeAccount } from "@/app/admin/users/actions";
+import { type AccountChangeInput, changeAccount, createResetLink, type ResetLinkResult } from "@/app/admin/users/actions";
+import { NewLink } from "@/components/admin/new-link";
 import { Button } from "@/components/ui/button";
 
 type RoleOption = { key: string; name: string };
 
 /** Controls for one person. Shown only to people who may use them, and checked again on the server. */
 export function TeamMemberControls({ id, name, active, role, roleOptions }: { id: string; name: string; active: boolean; role: string; roleOptions: RoleOption[] }) {
-  const [result, dispatch, pending] = useActionState(changeAccount, null);
+  const [result, dispatch, changing] = useActionState(changeAccount, null);
+  // Kept apart because `changeAccount` sends its last result back to the server, and a link must not be.
+  const [reset, requestReset, resetting] = useActionState<ResetLinkResult | null, string | null>((_previous, userId) => (userId ? createResetLink(userId) : null), null);
+  const pending = changing || resetting;
   const dialog = useRef<HTMLDialogElement>(null);
   const dialogTitle = useId();
-  const send = (input: AccountChangeInput) => startTransition(() => dispatch(input));
+  const send = (input: AccountChangeInput) =>
+    startTransition(() => {
+      dispatch(input);
+      // The change may have cancelled the link, so stop showing it.
+      requestReset(null);
+    });
 
   return (
     <div role="group" aria-label={`Change ${name}'s account`} className="mt-5">
@@ -22,6 +31,9 @@ export function TeamMemberControls({ id, name, active, role, roleOptions }: { id
           <>
             <Button variant="secondary" disabled={pending} onClick={() => send({ change: "sign-out", userId: id })}>
               Log out everywhere
+            </Button>
+            <Button variant="secondary" disabled={pending} onClick={() => startTransition(() => requestReset(id))}>
+              Create reset link
             </Button>
             <Button variant="secondary" disabled={pending} onClick={() => dialog.current?.showModal()}>
               Deactivate
@@ -36,8 +48,15 @@ export function TeamMemberControls({ id, name, active, role, roleOptions }: { id
 
       {/* Always present, so screen readers announce what happened. */}
       <p role="status" className="mt-3 min-h-6 text-small font-medium">
-        {pending ? "Saving…" : result && (result.ok ? result.message : `Not changed: ${result.message}`)}
+        {pending ? "Saving…" : reset ? reset.message : result && (result.ok ? result.message : `Not changed: ${result.message}`)}
       </p>
+      <div role="status">
+        {reset?.link && !pending && (
+          <NewLink key={reset.link} label="Password reset link" link={reset.link}>
+            Send it only to {name}: anyone who has it can set their password. It works once and lasts 30 minutes.
+          </NewLink>
+        )}
+      </div>
 
       <dialog ref={dialog} aria-labelledby={dialogTitle} className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-md border border-line-strong bg-canvas p-6 text-fg backdrop:bg-ink/60">
         <h3 id={dialogTitle} className="text-display-sm break-words">

@@ -33,10 +33,10 @@ export async function listTeam(): Promise<TeamMember[]> {
   return users.map(({ status, roles, ...user }) => ({ ...user, active: status === "ACTIVE", roles: roles.map(({ role }) => role.key) }));
 }
 
-/** Ends every session and cancels password-reset links, whose records hold the person's id as `value`. Returns the number of sessions. */
-async function revokeAllAccess(tx: Db, userId: string): Promise<number> {
+/** Ends every session and cancels password-reset links, whose `value` starts with the person's id. Returns the number of sessions. */
+export async function revokeAllAccess(tx: Db, userId: string): Promise<number> {
   const { count } = await tx.session.deleteMany({ where: { userId } });
-  await tx.verification.deleteMany({ where: { value: userId } });
+  await tx.verification.deleteMany({ where: { value: { startsWith: userId } } });
   return count;
 }
 

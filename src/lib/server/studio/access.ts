@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { type Access, canGrantRole, canManageAccount, type PermissionKey, type RoleKey } from "@/lib/studio/access";
+import { Prisma } from "../../../../generated/prisma/client";
 import { type AuditAction, type AuditEntry, auditRefusal, writeAudit } from "./audit";
 import { getAuth } from "./auth";
 import { type Db, getDb, lockAccounts } from "./db";
@@ -19,34 +20,55 @@ export type StudioAccess = Access & { sessionId: string; name: string; email: st
 
 const LOGIN = "/admin/login";
 
-/**
- * One live session, its active account, roles and permissions; or null. Written
- * as a single query because Prisma would send six, one after another, and every
- * admin page waits for this. Returns one row per role and permission.
- *
- * clock_timestamp(), not now(): inside a transaction now() stays at its start, so
- * a session that expired while waiting for the account lock would still count.
- */
-async function readAccess(db: Db, sessionId: string): Promise<StudioAccess | null> {
-  const rows = await db.$queryRaw<{ id: string; name: string; email: string; role: string | null; permission: string | null }[]>`
-    SELECT u."id"::text AS "id", u."name", u."email", r."key" AS "role", p."key" AS "permission"
-    FROM "sessions" s
-    JOIN "users" u ON u."id" = s."userId"
+type AccessRow = { id: string; name: string; email: string; role: string | null; permission: string | null };
+
+/** Used in both queries below. They return one row per role and permission. */
+const columns = Prisma.sql`u."id"::text AS "id", u."name", u."email", r."key" AS "role", p."key" AS "permission"`;
+const roleJoins = Prisma.sql`
     LEFT JOIN "user_roles" ur ON ur."userId" = u."id"
     LEFT JOIN "roles" r ON r."id" = ur."roleId"
     LEFT JOIN "role_permissions" rp ON rp."roleId" = r."id"
-    LEFT JOIN "permissions" p ON p."id" = rp."permissionId"
-    WHERE s."id" = ${sessionId}::uuid AND s."expiresAt" > clock_timestamp() AND u."status" = 'ACTIVE'`;
+    LEFT JOIN "permissions" p ON p."id" = rp."permissionId"`;
+
+function toAccess(rows: AccessRow[]) {
   const [person] = rows;
   if (!person) return null;
   return {
-    sessionId,
     userId: person.id,
     name: person.name,
     email: person.email,
     roles: new Set(rows.flatMap(({ role }) => role ?? [])),
     permissions: new Set(rows.flatMap(({ permission }) => permission ?? [])),
   };
+}
+
+/**
+ * One live session, its active account, roles and permissions; or null. Written
+ * as a single query because Prisma would send six, one after another, and every
+ * admin page waits for this.
+ *
+ * clock_timestamp(), not now(): inside a transaction now() stays at its start, so
+ * a session that expired while waiting for the account lock would still count.
+ */
+async function readAccess(db: Db, sessionId: string): Promise<StudioAccess | null> {
+  const access = toAccess(
+    await db.$queryRaw<AccessRow[]>`
+    SELECT ${columns}
+    FROM "sessions" s
+    JOIN "users" u ON u."id" = s."userId"${roleJoins}
+    WHERE s."id" = ${sessionId}::uuid AND s."expiresAt" > clock_timestamp() AND u."status" = 'ACTIVE'`,
+  );
+  return access && { ...access, sessionId };
+}
+
+/** An active account's current roles and permissions, or null. For checking someone who isn't the one signed in. */
+export async function readActiveUser(db: Db, userId: string): Promise<(Access & { email: string }) | null> {
+  return toAccess(
+    await db.$queryRaw<AccessRow[]>`
+    SELECT ${columns}
+    FROM "users" u${roleJoins}
+    WHERE u."id" = ${userId}::uuid AND u."status" = 'ACTIVE'`,
+  );
 }
 
 /**

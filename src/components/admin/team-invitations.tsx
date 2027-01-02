@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useState } from "react";
 import { type AccountChangeResult, cancelInvitation, inviteMember, type InviteResult } from "@/app/admin/users/actions";
 import { LocalTime } from "@/components/admin/local-time";
+import { NewLink } from "@/components/admin/new-link";
 import { control } from "@/components/admin/password-field";
 import { ErrorText } from "@/components/contact/fields";
 import { Button } from "@/components/ui/button";
@@ -97,7 +98,13 @@ export function TeamInvitations({ roleOptions, invitations }: { roleOptions: { k
       </form>
 
       {/* Goes away once that invitation is used, cancelled or replaced. */}
-      <div role="status">{created && invitations.some(({ id }) => id === created.id) && <NewLink key={created.id} email={created.email} link={created.link} />}</div>
+      <div role="status">
+        {created && invitations.some(({ id }) => id === created.id) && (
+          <NewLink key={created.id} label="Invitation link" link={created.link}>
+            Send it only to <span className="break-all">{created.email}</span>: anyone who has it can join in their place.
+          </NewLink>
+        )}
+      </div>
 
       {invitations.length > 0 && (
         <ul className="mt-8 border-t border-line">
@@ -122,21 +129,5 @@ export function TeamInvitations({ roleOptions, invitations }: { roleOptions: { k
         {cancelling ? "Saving…" : cancelled && (cancelled.ok ? cancelled.message : `Not changed: ${cancelled.message}`)}
       </p>
     </section>
-  );
-}
-
-function NewLink({ email, link }: { email: string; link: string }) {
-  const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
-  return (
-    <div className="mt-6 max-w-3xl rounded-md border border-line-strong p-5">
-      <p>
-        <strong className="font-medium">Copy this link now.</strong> It won&rsquo;t be shown again. Send it only to <span className="break-all">{email}</span>: anyone who has it can join in their place.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <input aria-label="Invitation link" readOnly value={link} onFocus={(event) => event.target.select()} className={cn(control, "min-w-0 flex-1 basis-64 border border-fg-muted")} />
-        <Button onClick={() => navigator.clipboard.writeText(link).then(() => setCopied("yes"), () => setCopied("failed"))}>{copied === "yes" ? "Copied" : "Copy link"}</Button>
-      </div>
-      {copied === "failed" && <p className="mt-2 text-small">Your browser didn&rsquo;t allow copying. Select the link and copy it yourself.</p>}
-    </div>
   );
 }

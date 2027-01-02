@@ -11,7 +11,7 @@ import { clientIp, keyedHash, normaliseEmail } from "./request";
  *  - 5 failures per account, whether or not the account exists,
  *  - 20 attempts shared by everyone when there is no trusted IP.
  *
- * Invitation links have their own limit: 30 uses per IP address, or 60 shared.
+ * Invitation and reset links have their own limit: 30 uses per IP address, or 60 shared.
  *
  * Each covers 15 minutes from the first attempt. Addresses and emails are
  * stored only as keyed hashes. If the database can't be reached this throws,
@@ -89,6 +89,11 @@ export async function startLinkAttempt(): Promise<number> {
   return Math.ceil(wait / 1000);
 }
 
+const accountKey = (email: string) => `login:account:${keyedHash("login-account", email)}`;
+
+/** Call after a password reset. `email` must come from the database. */
+export const clearLoginFailures = (email: string) => removeLater(getDb(), { where: { key: accountKey(email) } });
+
 export type LoginAttempt =
   | {
       allowed: true;
@@ -117,8 +122,7 @@ export async function startLoginAttempt(rawEmail: string): Promise<LoginAttempt>
 
   // The visitor comes first: once blocked, they can't use up someone else's account limit.
   let result = ip ? await count(db, `login:ip:${keyedHash("login-ip", network(ip))}`, PER_IP) : await count(db, "login:shared", SHARED);
-  const accountKey = `login:account:${keyedHash("login-account", email)}`;
-  if (!result.wait) result = await count(db, accountKey, PER_ACCOUNT);
+  if (!result.wait) result = await count(db, accountKey(email), PER_ACCOUNT);
   if (result.wait) return { allowed: false, email, retryAfterSeconds: Math.ceil(result.wait / 1000), justBlocked: result.justBlocked };
 
   removeFinished(db);
@@ -126,6 +130,6 @@ export async function startLoginAttempt(rawEmail: string): Promise<LoginAttempt>
   return {
     allowed: true,
     email,
-    succeeded: () => removeLater(db, { where: { key: accountKey } }),
+    succeeded: () => clearLoginFailures(email),
   };
 }
