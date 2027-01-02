@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { forbidden, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { type Access, canGrantRole, canManageAccount, type PermissionKey, type RoleKey } from "@/lib/studio/access";
 import { Prisma } from "../../../../generated/prisma/client";
@@ -101,6 +102,8 @@ export class ForbiddenError extends Error {
  * calling this inside <Suspense>, would still refuse but send 200 instead.
  */
 export async function requirePermission(permission: PermissionKey): Promise<StudioAccess> {
+  // Wait for a real visitor, so a build never needs the Studio OS settings.
+  await connection();
   const access = await getAccess();
   if (!access) redirect(LOGIN);
   if (!access.permissions.has(permission)) {
