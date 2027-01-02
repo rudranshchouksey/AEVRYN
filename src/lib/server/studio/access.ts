@@ -1,0 +1,161 @@
+import "server-only";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { type Access, canGrantRole, canManageAccount, type PermissionKey, type RoleKey } from "@/lib/studio/access";
+import { type AuditAction, type AuditEntry, auditRefusal, writeAudit } from "./audit";
+import { getAuth } from "./auth";
+import { type Db, getDb } from "./db";
+import { clientIp } from "./request";
+
+/**
+ * Who is signed in and what they may do. Every admin page and server action
+ * must call a guard from this file itself; layouts and Proxy are never enough.
+ *
+ * Everything is read from the database. If it can't be read, these functions
+ * throw: an error never turns into access.
+ */
+export type StudioAccess = Access & { sessionId: string; name: string; email: string };
+
+const LOGIN = "/admin/login";
+
+/** One live session, its active account, roles and permissions; or null. */
+async function readAccess(db: Db, sessionId: string): Promise<StudioAccess | null> {
+  const session = await db.session.findFirst({
+    where: { id: sessionId, expiresAt: { gt: new Date() }, user: { status: "ACTIVE" } },
+    select: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          roles: { select: { role: { select: { key: true, permissions: { select: { permission: { select: { key: true } } } } } } } },
+        },
+      },
+    },
+  });
+  if (!session) return null;
+  const { id, name, email, roles } = session.user;
+  return {
+    sessionId,
+    userId: id,
+    name,
+    email,
+    roles: new Set(roles.map(({ role }) => role.key)),
+    permissions: new Set(roles.flatMap(({ role }) => role.permissions.map(({ permission }) => permission.key))),
+  };
+}
+
+/**
+ * The signed-in person, or null if signed out, expired, revoked or deactivated.
+ * Read at most once while rendering a page, and never kept between requests.
+ */
+export const getAccess = cache(async (): Promise<StudioAccess | null> => {
+  // Better Auth checks the cookie's signature and finds the session.
+  const session = await getAuth().api.getSession({ headers: await headers() });
+  return session ? readAccess(getDb(), session.session.id) : null;
+});
+
+/** Thrown when someone is not allowed to do something. The message is safe to log, not to show. */
+export class ForbiddenError extends Error {
+  constructor(
+    readonly reason: string,
+    readonly target?: AuditEntry["target"],
+  ) {
+    super(`Forbidden: ${reason}`);
+    this.name = "ForbiddenError";
+  }
+}
+
+/**
+ * For pages: call it before reading any data. Signed-out visitors go to login;
+ * without the permission it throws, so the page shows an error and no data.
+ */
+export async function requirePermission(permission: PermissionKey): Promise<StudioAccess> {
+  const access = await getAccess();
+  if (!access) redirect(LOGIN);
+  if (!access.permissions.has(permission)) {
+    await auditRefusal({ action: "access.page", actorId: access.userId, details: { permission }, ip: await clientIp() });
+    throw new ForbiddenError("missing-permission");
+  }
+  return access;
+}
+
+/** Any fixed number works, as long as nothing else in this database uses it. */
+const ACCOUNT_LOCK = 7_316_482;
+
+export type AccountChange = {
+  tx: Db;
+  actor: StudioAccess;
+  /** Records the change in the same transaction. */
+  audit: (entry: Omit<AuditEntry, "actorId" | "ip" | "outcome">) => Promise<void>;
+};
+
+/**
+ * For server actions that change accounts, roles, sessions or invitations.
+ *
+ * Changes run one at a time under a database lock, and the actor's access is
+ * read again inside it, so someone deactivated or demoted a moment ago can't
+ * finish a change. Everything, including the audit entry, is saved together or
+ * not at all. Throws ForbiddenError when refused, after recording the refusal.
+ */
+export async function changeAccounts<T>(permission: PermissionKey, action: AuditAction, change: (context: AccountChange) => Promise<T>): Promise<T> {
+  const signedIn = await getAccess();
+  if (!signedIn) redirect(LOGIN);
+  const ip = await clientIp();
+
+  try {
+    return await getDb().$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${ACCOUNT_LOCK}::bigint)`;
+      const actor = await readAccess(tx, signedIn.sessionId);
+      if (!actor) throw new ForbiddenError("session-ended");
+      if (!actor.permissions.has(permission)) throw new ForbiddenError("missing-permission");
+
+      let recorded = false;
+      const result = await change({
+        tx,
+        actor,
+        audit: async (entry) => {
+          await writeAudit(tx, { ...entry, outcome: "SUCCESS", actorId: actor.userId, ip });
+          recorded = true;
+        },
+      });
+      // Undoes the change: nothing may happen without a record of it.
+      if (!recorded) throw new Error("Account change was not audited");
+      return result;
+    });
+  } catch (error) {
+    // Recorded after the transaction is undone, or the entry would be undone too.
+    if (error instanceof ForbiddenError) {
+      await auditRefusal({ action, actorId: signedIn.userId, target: error.target, details: { permission, reason: error.reason }, ip });
+    }
+    throw error;
+  }
+}
+
+/** Inside changeAccounts: refuses unless the actor may manage this account. */
+export async function assertCanManage(tx: Db, actor: Access, userId: string): Promise<void> {
+  const target = await tx.user.findUnique({ where: { id: userId }, select: { roles: { select: { role: { select: { key: true } } } } } });
+  const allowed = target !== null && canManageAccount(actor, { userId, roles: new Set(target.roles.map(({ role }) => role.key)) });
+  if (!allowed) throw new ForbiddenError("cannot-manage-account", { type: "user", id: userId });
+}
+
+/**
+ * Inside changeAccounts: refuses unless the actor may hand out this role. What
+ * the role can do is read from the database, not from the browser or the code.
+ */
+export async function assertCanGrant(tx: Db, actor: Access, roleKey: string): Promise<{ id: string; key: string }> {
+  const role = await tx.role.findUnique({ where: { key: roleKey }, select: { id: true, key: true, permissions: { select: { permission: { select: { key: true } } } } } });
+  if (!role) throw new ForbiddenError("unknown-role");
+  if (!canGrantRole(actor, { key: role.key, permissions: role.permissions.map(({ permission }) => permission.key) })) {
+    throw new ForbiddenError("cannot-grant-role", { type: "role", id: role.id });
+  }
+  return { id: role.id, key: role.key };
+}
+
+/** Inside changeAccounts, after removing a role or deactivating someone: undoes it if no active Super Admin is left. */
+export async function assertSuperAdminRemains(tx: Db): Promise<void> {
+  const superAdmin: RoleKey = "super_admin";
+  const remaining = await tx.user.count({ where: { status: "ACTIVE", roles: { some: { role: { key: superAdmin } } } } });
+  if (remaining === 0) throw new ForbiddenError("last-super-admin");
+}

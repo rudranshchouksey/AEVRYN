@@ -1,0 +1,87 @@
+import "server-only";
+import { isIPv4 } from "node:net";
+import { type Db, getDb } from "./db";
+import { clientIp, keyedHash, normaliseEmail } from "./request";
+
+/**
+ * Login limits, kept in the database so every server shares them:
+ *
+ *  - 10 attempts per IP address,
+ *  - 5 failures per account, whether or not the account exists,
+ *  - 20 attempts shared by everyone when there is no trusted IP.
+ *
+ * Each covers 15 minutes from the first attempt. Addresses and emails are
+ * stored only as keyed hashes. If the database can't be reached this throws,
+ * and the login must be refused.
+ */
+const WINDOW_MS = 15 * 60 * 1000;
+const PER_IP = 10;
+const PER_ACCOUNT = 5;
+const SHARED = 20;
+
+/** One home or office usually holds a whole IPv6 /64, so count it as one visitor. */
+function network(ip: string): string {
+  if (isIPv4(ip)) return ip;
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  // The URL parser gives every spelling of an address the same short form.
+  const [start, end] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split("::");
+  const groups = (part: string | undefined) => (part ? part.split(":") : []);
+  const head = groups(start);
+  const tail = groups(end);
+  const all = end === undefined ? head : [...head, ...Array<string>(8 - head.length - tail.length).fill("0"), ...tail];
+  return `${all.slice(0, 4).join(":")}::/64`;
+}
+
+/** Counts one attempt in a single statement, so simultaneous attempts can't slip past. Returns ms to wait, or 0. */
+async function count(db: Db, key: string, limit: number): Promise<number> {
+  const now = Date.now();
+  const expired = now - WINDOW_MS;
+  // `lastRequest` holds the start of the window here.
+  const [row] = await db.$queryRaw<{ count: number; lastRequest: bigint }[]>`
+    INSERT INTO "rate_limits" ("key", "count", "lastRequest") VALUES (${key}, 1, ${now}::bigint)
+    ON CONFLICT ("key") DO UPDATE SET
+      "count" = CASE WHEN "rate_limits"."lastRequest" <= ${expired}::bigint THEN 1 ELSE "rate_limits"."count" + 1 END,
+      "lastRequest" = CASE WHEN "rate_limits"."lastRequest" <= ${expired}::bigint THEN ${now}::bigint ELSE "rate_limits"."lastRequest" END
+    RETURNING "count", "lastRequest"`;
+  if (!row) throw new Error("Login limit could not be read");
+  return row.count <= limit ? 0 : Math.max(1, Number(row.lastRequest) + WINDOW_MS - now);
+}
+
+export type LoginAttempt =
+  | {
+      allowed: true;
+      /** Sign in with exactly this address: it is the one that was counted. */
+      email: string;
+      /** Call once the login has fully succeeded. */
+      succeeded: () => Promise<void>;
+    }
+  | { allowed: false; retryAfterSeconds: number };
+
+/**
+ * Call before checking a password. The attempt counts as a failure until
+ * `succeeded` is called, so many guesses sent at once are still limited. The
+ * answer is the same for real and unknown accounts.
+ */
+export async function startLoginAttempt(rawEmail: string): Promise<LoginAttempt> {
+  const db = getDb();
+  const email = normaliseEmail(rawEmail);
+  const ip = await clientIp();
+
+  // The visitor comes first: once blocked, they can't use up someone else's account limit.
+  let wait = ip ? await count(db, `login:ip:${keyedHash("login-ip", network(ip))}`, PER_IP) : await count(db, "login:shared", SHARED);
+  const accountKey = `login:account:${keyedHash("login-account", email)}`;
+  if (!wait) wait = await count(db, accountKey, PER_ACCOUNT);
+  if (wait) return { allowed: false, retryAfterSeconds: Math.ceil(wait / 1000) };
+
+  // Finished windows are no longer needed.
+  await db.rateLimit.deleteMany({ where: { key: { startsWith: "login:" }, lastRequest: { lte: BigInt(Date.now() - WINDOW_MS) } } });
+
+  return {
+    allowed: true,
+    email,
+    succeeded: async () => {
+      await db.rateLimit.deleteMany({ where: { key: accountKey } });
+    },
+  };
+}

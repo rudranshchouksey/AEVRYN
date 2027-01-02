@@ -1,6 +1,6 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../../../../generated/prisma/client";
+import { type Prisma, PrismaClient } from "../../../../generated/prisma/client";
 import { studioEnv } from "./env";
 
 function createClient() {
@@ -11,6 +11,9 @@ function createClient() {
   });
   return new PrismaClient({ adapter, errorFormat: "minimal", transactionOptions: { maxWait: 10_000, timeout: 20_000 } });
 }
+
+/** What queries accept: the client itself, or an open transaction. */
+export type Db = Prisma.TransactionClient;
 
 // In development, modules reload on every edit; reusing one client avoids piling up connections.
 const store = globalThis as unknown as { studioDb?: PrismaClient };
