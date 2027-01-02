@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/audit-brand.mjs",
-    "build": "next build",
+    "build": "npm run db:generate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "audit:brand": "node scripts/audit-brand.mjs",
