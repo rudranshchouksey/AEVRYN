@@ -2,7 +2,7 @@
 
 Clients and partners share one list, under `/admin/clients`. Each has contacts
 and internal notes. Logging in, roles and the access rules are explained in
-`authentication.md`.
+`authentication.md`. Partners also have their own pages, explained in `people.md`.
 
 **Use made-up data only until the Phase 8 tests are done.** The public website
 must never read any of this.

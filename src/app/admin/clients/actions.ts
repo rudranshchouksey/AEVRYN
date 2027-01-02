@@ -48,7 +48,8 @@ async function save(change: () => Promise<unknown>, message: string): Promise<Ch
   } catch (error) {
     return refusal(error);
   }
-  revalidatePath("/admin/clients", "layout");
+  // Clients also appear on partner, project and invoice pages.
+  revalidatePath("/admin", "layout");
   return { ok: true, message };
 }
 
@@ -82,7 +83,8 @@ export async function createClient(form: FormData): Promise<ChangeResult> {
   } catch (error) {
     return refusal(error);
   }
-  revalidatePath("/admin/clients", "layout");
+  // Clients also appear on partner, project and invoice pages.
+  revalidatePath("/admin", "layout");
   redirect(`/admin/clients/${id}`);
 }
 

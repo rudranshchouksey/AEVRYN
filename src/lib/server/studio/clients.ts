@@ -218,7 +218,7 @@ export async function saveClient(tx: Db, id: string, version: number, data: Omit
 /** The fields whose values differ. */
 export const changedFields = <T extends object>(before: T, after: T, fields: readonly (keyof T & AuditField)[]) => fields.filter((field) => before[field] !== after[field]);
 
-async function assertCanOwn(tx: Db, ownerId: string | null): Promise<void> {
+export async function assertCanOwn(tx: Db, ownerId: string | null): Promise<void> {
   if (ownerId && !(await tx.user.count({ where: { id: ownerId, ...canOwn } }))) throw new NothingChanged("That person can't look after clients any more. Choose someone else.");
 }
 
@@ -238,7 +238,7 @@ export const createClient = (input: ClientInput, contact: ContactInput | null) =
     return id;
   });
 
-const clientFields = ["name", "kind", "relationship", "stage", "website", "country", "summary", "ownerId"] as const;
+export const clientFields = ["name", "kind", "relationship", "stage", "website", "country", "summary", "ownerId"] as const;
 
 export const updateClient = (id: string, version: number, input: ClientInput) =>
   changeClients("client.updated", async ({ tx, audit }) => {

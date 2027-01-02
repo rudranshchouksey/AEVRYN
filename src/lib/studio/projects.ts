@@ -85,7 +85,7 @@ export const emptyTaskCriteria: TaskCriteria = { search: "", project: "", status
 export const toText = (value: string | number | boolean) => (typeof value === "boolean" ? (value ? "yes" : "") : String(value));
 
 /** The address for a list. The search text is left out on purpose: addresses end up in logs and browser history. */
-function listPath<C extends Record<string, string | number | boolean>>(path: string, criteria: C, defaults: C): string {
+export function listPath<C extends Record<string, string | number | boolean>>(path: string, criteria: C, defaults: C): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(criteria)) if (name !== "search" && value !== defaults[name]) query.set(name, toText(value));
   const text = query.toString();

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { LocalTime } from "@/components/admin/local-time";
+import { RecordLink } from "@/components/admin/record-link";
 import { TeamInvitations } from "@/components/admin/team-invitations";
 import { TeamMemberControls } from "@/components/admin/team-member-controls";
 import { requirePermission } from "@/lib/server/studio/access";
 import { listTeam } from "@/lib/server/studio/accounts";
 import { listInvitations } from "@/lib/server/studio/invitations";
+import { listTeamDetails } from "@/lib/server/studio/team";
 import { canGrantRole, canManageAccount, ROLES, type RoleKey } from "@/lib/studio/access";
 
 export const metadata: Metadata = { title: "Team" };
@@ -14,7 +16,7 @@ const roleName = (key: string) => (Object.hasOwn(ROLES, key) ? ROLES[key as Role
 
 export default async function TeamPage() {
   const access = await requirePermission("users.view");
-  const [team, invitations] = await Promise.all([listTeam(), access.permissions.has("users.invite") ? listInvitations(access) : null]);
+  const [team, { profiles, openTasks }, invitations] = await Promise.all([listTeam(), listTeamDetails(access), access.permissions.has("users.invite") ? listInvitations(access) : null]);
 
   // These only decide what to show. The server checks every change again.
   const managesUsers = access.permissions.has("users.manage");
@@ -32,16 +34,20 @@ export default async function TeamPage() {
       <ul className="mt-8 border-t border-line">
         {team.map((member) => {
           const isSelf = member.id === access.userId;
+          const profile = profiles.get(member.id);
           const canManage = canManageAccount(access, { userId: member.id, roles: new Set(member.roles) });
           return (
             <li key={member.id} className="border-b border-line py-6">
               <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8">
                 <div className="min-w-0">
                   <h2 className="font-sans text-body font-medium break-words">
-                    {member.name}
+                    <RecordLink href={`/admin/users/${member.id}`}>{member.name}</RecordLink>
                     {isSelf && <span className="font-normal text-fg-muted"> (you)</span>}
                   </h2>
                   <p className="text-small break-all text-fg-muted">{member.email}</p>
+                  <p className="mt-1 text-small break-words">
+                    {[profile?.jobTitle, profile?.department, `${openTasks.get(member.id) ?? 0} open tasks`].filter(Boolean).join(", ")}
+                  </p>
                 </div>
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-small sm:grid-cols-[9rem_7rem_11rem]">
                   <div>

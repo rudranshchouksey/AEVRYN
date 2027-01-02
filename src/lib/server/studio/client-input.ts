@@ -28,7 +28,7 @@ export const paragraphs = (max: number) =>
 
 export const orNull = (value: string) => value || null;
 
-const website = line(LIMITS.website).transform((value, context) => {
+export const website = line(LIMITS.website).transform((value, context) => {
   if (!value) return null;
   const address = /^[a-z][a-z\d+.-]*:\/\//i.test(value) ? value : `https://${value}`;
   const url = URL.canParse(address) ? new URL(address) : null;
@@ -40,7 +40,7 @@ const website = line(LIMITS.website).transform((value, context) => {
   return url.href;
 });
 
-const email = z.string().transform((value, context) => {
+export const email = z.string().transform((value, context) => {
   if (!value.trim()) return null;
   const parsed = emailSchema.safeParse(value);
   if (parsed.success) return parsed.data;
@@ -48,7 +48,7 @@ const email = z.string().transform((value, context) => {
   return z.NEVER;
 });
 
-const phone = line(LIMITS.phone)
+export const phone = line(LIMITS.phone)
   .refine((value) => !value || (/^[\d\s+().\-/#x]+$/i.test(value) && (value.match(/\d/g)?.length ?? 0) >= 3), "Enter a phone number, like +353 1 234 5678.")
   .transform(orNull);
 

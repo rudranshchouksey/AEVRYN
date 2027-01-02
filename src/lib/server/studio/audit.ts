@@ -46,10 +46,35 @@ export type AuditAction =
   | "task.priority_changed"
   | "task.assigned"
   | "task.archived"
-  | "task.restored";
+  | "task.restored"
+  | "team_profile.updated"
+  | "partner.created"
+  | "partner.updated"
+  | "creator.created"
+  | "creator.updated"
+  | "creator.archived"
+  | "creator.restored"
+  | "collaboration.added"
+  | "collaboration.ended"
+  | "collaboration.resumed"
+  | "collaboration.removed"
+  | "budget.saved"
+  | "budget.removed"
+  | "invoice.created"
+  | "invoice.updated"
+  | "invoice.issued"
+  | "invoice.cancelled"
+  | "invoice.archived"
+  | "invoice.restored"
+  | "payment.recorded"
+  | "payment.voided"
+  | "expense.created"
+  | "expense.updated"
+  | "expense.archived"
+  | "expense.restored";
 
 /** The only field names of business records an entry can list. Their values are never logged. */
-const AUDIT_FIELDS = ["name", "kind", "relationship", "stage", "website", "country", "summary", "ownerId", "primaryContactId", "jobTitle", "email", "phone", "title", "description", "status", "priority", "clientId", "members", "assigneeId", "startDate", "targetDate", "dueDate"] as const;
+const AUDIT_FIELDS = ["name", "kind", "relationship", "stage", "website", "country", "summary", "ownerId", "primaryContactId", "jobTitle", "email", "phone", "title", "description", "status", "priority", "clientId", "members", "assigneeId", "startDate", "targetDate", "dueDate", "department", "responsibilities", "joinedOn", "about", "notes", "category", "location", "services", "startedOn", "specialty", "availability", "links", "skills", "projectId", "currency", "issueDate", "lines", "discount", "taxName", "taxRate", "payee", "amount", "spentOn", "paidOn", "method", "reference", "receipt", "reason"] as const;
 export type AuditField = (typeof AUDIT_FIELDS)[number];
 
 /**
@@ -73,7 +98,7 @@ export type AuditEntry = {
   outcome: AuditOutcome;
   /** Who did it; null when nobody is signed in. */
   actorId: string | null;
-  target?: { type: "user" | "invitation" | "role" | "client" | "contact" | "client_note" | "project" | "task"; id: string };
+  target?: { type: "user" | "invitation" | "role" | "client" | "contact" | "client_note" | "project" | "task" | "creator" | "collaboration" | "budget" | "invoice" | "payment" | "expense"; id: string };
   details?: AuditDetails;
   /** From `clientIp()`. Only a keyed hash of it is saved, never the address. */
   ip: string | null;
@@ -122,7 +147,7 @@ export async function auditRefusal(entry: Omit<AuditEntry, "outcome">): Promise<
   }
 }
 
-export type HistoryEntry = { id: string; action: string; fields: string[]; actor: string | null; /** The task's title as it is now. Null for the project itself. */ task: string | null; at: string };
+export type HistoryEntry = { id: string; action: string; fields: string[]; actor: string | null; /** The task's title as it is now. Null for the project itself. */ task: string | null; /** Any other record it is about. */ about?: string; /** The end date that was replaced, or that they already had. */ endedAt?: string; at: string };
 
 /** The newest changes to one project and its tasks, without refusals. The caller checks that the person may see them. */
 export async function readProjectHistory(projectId: string, limit: number): Promise<HistoryEntry[]> {
@@ -144,4 +169,18 @@ export async function readProjectHistory(projectId: string, limit: number): Prom
     LEFT JOIN "users" u ON u."id" = h."actorId"
     ORDER BY h."createdAt" DESC, h."id" LIMIT ${limit}::int`;
   return rows.map(({ createdAt, fields, ...row }) => ({ ...row, fields: Array.isArray(fields) ? fields.filter((field) => typeof field === "string") : [], at: createdAt.toISOString() }));
+}
+
+/** The newest changes to one record and any that belong to it, such as an invoice's payments. The caller checks access. */
+export async function readHistory(targets: NonNullable<AuditEntry["target"]>[], limit: number): Promise<HistoryEntry[]> {
+  const rows = await getDb().auditLog.findMany({
+    where: { outcome: "SUCCESS", OR: targets.map(({ type, id }) => ({ targetType: type, targetId: id })) },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+    take: limit,
+    select: { id: true, action: true, metadata: true, createdAt: true, actor: { select: { name: true } } },
+  });
+  return rows.map(({ metadata, actor, createdAt, ...row }) => {
+    const fields = metadata && typeof metadata === "object" && !Array.isArray(metadata) ? metadata.fields : null;
+    return { ...row, fields: Array.isArray(fields) ? fields.filter((field) => typeof field === "string") : [], actor: actor?.name ?? null, task: null, at: createdAt.toISOString() };
+  });
 }

@@ -20,6 +20,18 @@ export const PERMISSIONS = {
   "projects.manage": "Add and change projects",
   "tasks.view": "See tasks in those projects, and update the status of your own",
   "tasks.manage": "Add, change and assign tasks",
+  "partners.view": "See partners and how they work with AEVRYN",
+  "partners.manage": "Add and change partners",
+  "creators.view": "See creators and their contact details",
+  "creators.manage": "Add and change creators, and see internal notes about them",
+  "finance.view": "See the finance overview and each project's money",
+  "budgets.manage": "Set project budgets",
+  "invoices.view": "See invoices and their payments",
+  "invoices.manage": "Write, issue and cancel invoices",
+  "payments.record": "Record and void payments received",
+  "expenses.view": "See expenses",
+  "expenses.manage": "Add and change expenses",
+  "reports.view": "See financial reports",
   "content.manage": "Manage website content",
   "audit_logs.view": "See the activity log",
   "settings.view": "See company settings",
@@ -43,8 +55,8 @@ export const ROLES = {
   },
   project_manager: {
     name: "Project Manager",
-    description: "Manages clients, projects and tasks, and sees the team",
-    permissions: ["dashboard.view", "users.view", "clients.view", "clients.manage", "projects.view", "projects.view_all", "projects.manage", "tasks.view", "tasks.manage"],
+    description: "Manages clients, partners, creators, projects and tasks, and sees the team",
+    permissions: ["dashboard.view", "users.view", "clients.view", "clients.manage", "projects.view", "projects.view_all", "projects.manage", "tasks.view", "tasks.manage", "partners.view", "partners.manage", "creators.view", "creators.manage"],
   },
   team_member: {
     name: "Team Member",
@@ -53,13 +65,13 @@ export const ROLES = {
   },
   content_manager: {
     name: "Content Manager",
-    description: "Manages website content, and works on the projects they're part of",
-    permissions: ["dashboard.view", "projects.view", "tasks.view", "content.manage"],
+    description: "Manages website content, sees creators, and works on the projects they're part of",
+    permissions: ["dashboard.view", "projects.view", "tasks.view", "creators.view", "content.manage"],
   },
   finance_manager: {
     name: "Finance Manager",
-    description: "Sees clients, projects and tasks",
-    permissions: ["dashboard.view", "clients.view", "projects.view", "projects.view_all", "tasks.view"],
+    description: "Manages invoices, payments, expenses and budgets, and sees clients, partners, creators, projects and tasks",
+    permissions: ["dashboard.view", "clients.view", "projects.view", "projects.view_all", "tasks.view", "partners.view", "creators.view", "finance.view", "budgets.manage", "invoices.view", "invoices.manage", "payments.record", "expenses.view", "expenses.manage", "reports.view"],
   },
 } as const satisfies Record<string, { name: string; description: string; permissions: readonly PermissionKey[] }>;
 

@@ -43,22 +43,28 @@ model User {
   createdAt     DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime   @updatedAt @db.Timestamptz(3)
 
-  sessions           Session[]
-  accounts           Account[]
-  roles              UserRole[]       @relation("UserRoles")
-  rolesAssigned      UserRole[]       @relation("RoleAssigner")
-  invitationsSent    Invitation[]     @relation("Inviter")
-  invitationsRevoked Invitation[]     @relation("InvitationRevoker")
-  invitationAccepted Invitation?      @relation("InvitationAccepter")
-  auditEntries       AuditLog[]
-  settingsUpdated    CompanySetting[]
-  clientsOwned       Client[]
-  clientNotes        ClientNote[]
-  projectsOwned      Project[]        @relation("ProjectOwner")
-  projectsCreated    Project[]        @relation("ProjectCreator")
-  projectMemberships ProjectMember[]
-  tasksAssigned      Task[]           @relation("TaskAssignee")
-  tasksCreated       Task[]           @relation("TaskCreator")
+  sessions            Session[]
+  accounts            Account[]
+  roles               UserRole[]           @relation("UserRoles")
+  rolesAssigned       UserRole[]           @relation("RoleAssigner")
+  invitationsSent     Invitation[]         @relation("Inviter")
+  invitationsRevoked  Invitation[]         @relation("InvitationRevoker")
+  invitationAccepted  Invitation?          @relation("InvitationAccepter")
+  auditEntries        AuditLog[]
+  settingsUpdated     CompanySetting[]
+  clientsOwned        Client[]
+  clientNotes         ClientNote[]
+  projectsOwned       Project[]            @relation("ProjectOwner")
+  projectsCreated     Project[]            @relation("ProjectCreator")
+  projectMemberships  ProjectMember[]
+  tasksAssigned       Task[]               @relation("TaskAssignee")
+  tasksCreated        Task[]               @relation("TaskCreator")
+  teamProfile         TeamProfile?
+  invoicesCreated     Invoice[]
+  paymentsRecorded    Payment[]
+  expensesCreated     Expense[]
+  budgetChanges       BudgetChange[]
+  collaborationEvents CollaborationEvent[]
 
   @@index([status])
   @@map("users")
@@ -296,11 +302,14 @@ model Client {
   createdAt        DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime           @updatedAt @db.Timestamptz(3)
 
-  owner          User?        @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  primaryContact Contact?     @relation("PrimaryContact", fields: [primaryContactId], references: [id], onDelete: SetNull)
-  contacts       Contact[]    @relation("ClientContacts")
+  owner          User?           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  primaryContact Contact?        @relation("PrimaryContact", fields: [primaryContactId], references: [id], onDelete: SetNull)
+  contacts       Contact[]       @relation("ClientContacts")
   notes          ClientNote[]
   projects       Project[]
+  partnerProfile PartnerProfile?
+  collaborations Collaboration[]
+  invoices       Invoice[]
 
   // The list is sorted by name; `id` keeps the order of equal names fixed between pages.
   @@index([name, id])
@@ -395,11 +404,16 @@ model Project {
   createdAt   DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
 
-  client    Client?         @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  owner     User            @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Restrict)
-  createdBy User            @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  members   ProjectMember[]
-  tasks     Task[]
+  client         Client?         @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  owner          User            @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  createdBy      User            @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members        ProjectMember[]
+  tasks          Task[]
+  collaborations Collaboration[]
+  budget         ProjectBudget?
+  budgetChanges  BudgetChange[]
+  invoices       Invoice[]
+  expenses       Expense[]
 
   @@index([clientId])
   @@index([ownerId])
@@ -449,4 +463,328 @@ model Task {
   @@index([assigneeId, status])
   @@index([status, dueDate])
   @@map("tasks")
+}
+
+enum CreatorStatus {
+  PROSPECT
+  ACTIVE
+  PAST
+}
+
+enum Availability {
+  AVAILABLE
+  LIMITED
+  UNAVAILABLE
+}
+
+/// Every one of these has two decimal places. Adding one without them needs changes in src/lib/studio/money.ts.
+enum Currency {
+  INR
+  USD
+  EUR
+  GBP
+}
+
+/// Only what someone decides. Paid, partly paid and overdue are worked out from payments and dates, never saved.
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  UPI
+  CARD
+  CASH
+  CHEQUE
+  OTHER
+}
+
+enum ExpenseCategory {
+  SOFTWARE
+  EQUIPMENT
+  CONTRACTORS
+  MARKETING
+  TRAVEL
+  OFFICE
+  PROFESSIONAL_FEES
+  BANK_CHARGES
+  OTHER
+}
+
+/// Work details about a team member. Their name, email, role and status stay in User. Confidential.
+model TeamProfile {
+  userId           String    @id @db.Uuid
+  department       String?
+  jobTitle         String?
+  responsibilities String?
+  phone            String?
+  joinedOn         DateTime? @db.Date
+  about            String?
+  /// Shown only to people with `users.manage`.
+  notes            String?
+  /// As in Client.
+  version          Int       @default(1)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("team_profiles")
+}
+
+/// What a partner has beyond a client. The partner itself is the Client whose relationship is PARTNER.
+/// It has no version: changes raise the client's.
+model PartnerProfile {
+  clientId  String    @id @db.Uuid
+  category  String?
+  location  String?
+  services  String?
+  startedOn DateTime? @db.Date
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+
+  client Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  @@map("partner_profiles")
+}
+
+/// A creator or talent AEVRYN works with. Archived, never deleted. Confidential.
+model Creator {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  specialty    String
+  status       CreatorStatus
+  availability Availability?
+  email        String?
+  phone        String?
+  country      String?
+  /// Web addresses only, checked by the server.
+  links        String[]
+  skills       String?
+  /// Shown only to people with `creators.manage`.
+  notes        String?
+  /// As in Client.
+  version      Int           @default(1)
+  archivedAt   DateTime?     @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  collaborations Collaboration[]
+
+  @@index([name, id])
+  @@map("creators")
+}
+
+/// A partner or creator working on a project, and in what capacity. Exactly one of the two is set: the migration checks that.
+model Collaboration {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId String    @db.Uuid
+  partnerId String?   @db.Uuid
+  creatorId String?   @db.Uuid
+  capacity  String
+  /// Set when their part is over, and emptied if it's resumed. The events keep every earlier end date.
+  endedAt   DateTime? @db.Timestamptz(3)
+  /// Set when it was added by mistake. The row stays, so its events can still name who and where.
+  removedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  project Project              @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  partner Client?              @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  creator Creator?             @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+  events  CollaborationEvent[]
+
+  @@unique([projectId, partnerId])
+  @@unique([projectId, creatorId])
+  @@index([partnerId])
+  @@index([creatorId])
+  @@map("collaborations")
+}
+
+enum CollaborationEventKind {
+  ADDED
+  ENDED
+  RESUMED
+  REMOVED
+}
+
+/// What happened to a collaboration, saved together with the change. Only ever added to.
+model CollaborationEvent {
+  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  collaborationId String                 @db.Uuid
+  kind            CollaborationEventKind
+  /// What they did on the project at the time.
+  capacity        String
+  /// When their part ended. When it's resumed, the end date that was replaced.
+  endedAt         DateTime?              @db.Timestamptz(3)
+  actorId         String                 @db.Uuid
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+
+  collaboration Collaboration @relation(fields: [collaborationId], references: [id], onDelete: Restrict)
+  actor         User          @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([collaborationId, createdAt])
+  @@map("collaboration_events")
+}
+
+/// Set by hand, never created automatically.
+model ProjectBudget {
+  projectId String   @id @db.Uuid
+  currency  Currency
+  amount    Decimal  @db.Decimal(14, 2)
+  /// The version of its newest BudgetChange. It keeps counting after a removal, so an old form can never match.
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  @@map("project_budgets")
+}
+
+/// Every budget a project has had, saved together with the change. Only ever added to.
+/// Without a previous amount it was set for the first time, or again. Without a new one it was removed.
+model BudgetChange {
+  projectId        String    @db.Uuid
+  /// Counts up from 1 for each project.
+  version          Int
+  previousCurrency Currency?
+  previousAmount   Decimal?  @db.Decimal(14, 2)
+  currency         Currency?
+  amount           Decimal?  @db.Decimal(14, 2)
+  changedById      String    @db.Uuid
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  changedBy User    @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@id([projectId, version])
+  @@map("budget_changes")
+}
+
+/// The last invoice number used in each financial year, named by the year it starts in.
+/// Raised in the same transaction that issues the invoice, so numbers have no gaps.
+model InvoiceCounter {
+  year Int @id
+  last Int
+
+  @@map("invoice_counters")
+}
+
+/// A bill to a client. Only a draft can be edited. Once issued it can only be paid or cancelled, and is never deleted.
+/// The migration also checks that the amounts add up, and that only issued invoices have a number.
+model Invoice {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// AEV/2026-27/0001. Given on issue, never changed or reused.
+  number       String?       @unique
+  clientId     String        @db.Uuid
+  projectId    String?       @db.Uuid
+  /// The client's name when it was issued, so renaming them doesn't rewrite it.
+  billedTo     String?
+  status       InvoiceStatus
+  currency     Currency
+  issueDate    DateTime      @db.Date
+  dueDate      DateTime      @db.Date
+  /// Worked out by the server from the lines, and kept because they are part of the document.
+  subtotal     Decimal       @db.Decimal(14, 2)
+  discount     Decimal       @db.Decimal(14, 2)
+  taxName      String?
+  taxRate      Decimal?      @db.Decimal(5, 2)
+  taxAmount    Decimal       @db.Decimal(14, 2)
+  total        Decimal       @db.Decimal(14, 2)
+  notes        String?
+  createdById  String        @db.Uuid
+  /// As in Client. Payments raise it too.
+  version      Int           @default(1)
+  issuedAt     DateTime?     @db.Timestamptz(3)
+  cancelledAt  DateTime?     @db.Timestamptz(3)
+  /// Always given when it's cancelled. Kept here and not in the activity log, which never holds typed text.
+  cancelReason String?
+  archivedAt   DateTime?     @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  client    Client        @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  project   Project?      @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdBy User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  lines     InvoiceLine[]
+  payments  Payment[]
+
+  @@index([clientId])
+  @@index([projectId])
+  @@index([status, dueDate])
+  @@index([issueDate])
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  invoiceId   String  @db.Uuid
+  /// Its place on the invoice, from 1.
+  position    Int
+  description String
+  quantity    Decimal @db.Decimal(10, 2)
+  unitPrice   Decimal @db.Decimal(14, 2)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@id([invoiceId, position])
+  @@map("invoice_lines")
+}
+
+/// Money received for an invoice, in the invoice's currency. A mistake is voided, never edited or deleted.
+model Payment {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invoiceId    String        @db.Uuid
+  amount       Decimal       @db.Decimal(14, 2)
+  receivedOn   DateTime      @db.Date
+  method       PaymentMethod
+  reference    String?
+  notes        String?
+  recordedById String        @db.Uuid
+  /// Voided payments count towards nothing.
+  voidedAt     DateTime?     @db.Timestamptz(3)
+  /// Always given when it's voided.
+  voidReason   String?
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+
+  invoice    Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  recordedBy User    @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId])
+  @@index([receivedOn])
+  @@map("payments")
+}
+
+/// Money AEVRYN spent or owes. Archived ones count towards nothing. Never deleted, and never edited once it's paid.
+model Expense {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  description String
+  category    ExpenseCategory
+  payee       String?
+  currency    Currency
+  amount      Decimal         @db.Decimal(14, 2)
+  spentOn     DateTime        @db.Date
+  dueDate     DateTime?       @db.Date
+  /// Empty while it's unpaid.
+  paidOn      DateTime?       @db.Date
+  method      PaymentMethod?
+  reference   String?
+  /// Where the receipt is kept. Uploads come in Phase 6.
+  receipt     String?
+  notes       String?
+  projectId   String?         @db.Uuid
+  createdById String          @db.Uuid
+  /// As in Client.
+  version     Int             @default(1)
+  archivedAt  DateTime?       @db.Timestamptz(3)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(3)
+
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  createdBy User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([spentOn])
+  @@index([projectId])
+  @@map("expenses")
 }
