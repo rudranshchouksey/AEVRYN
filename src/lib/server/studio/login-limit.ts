@@ -33,8 +33,15 @@ function network(ip: string): string {
   return `${all.slice(0, 4).join(":")}::/64`;
 }
 
-/** Counts one attempt in a single statement, so simultaneous attempts can't slip past. Returns ms to wait, or 0. */
-async function count(db: Db, key: string, limit: number): Promise<number> {
+type Count = {
+  /** Milliseconds until another attempt is allowed; 0 if this one is. */
+  wait: number;
+  /** True only for the attempt that first went over the limit. */
+  justBlocked: boolean;
+};
+
+/** Counts one attempt in a single statement, so simultaneous attempts can't slip past. */
+async function count(db: Db, key: string, limit: number): Promise<Count> {
   const now = Date.now();
   const expired = now - WINDOW_MS;
   // `lastRequest` holds the start of the window here.
@@ -45,7 +52,10 @@ async function count(db: Db, key: string, limit: number): Promise<number> {
       "lastRequest" = CASE WHEN "rate_limits"."lastRequest" <= ${expired}::bigint THEN ${now}::bigint ELSE "rate_limits"."lastRequest" END
     RETURNING "count", "lastRequest"`;
   if (!row) throw new Error("Login limit could not be read");
-  return row.count <= limit ? 0 : Math.max(1, Number(row.lastRequest) + WINDOW_MS - now);
+  return {
+    wait: row.count <= limit ? 0 : Math.max(1, Number(row.lastRequest) + WINDOW_MS - now),
+    justBlocked: row.count === limit + 1,
+  };
 }
 
 export type LoginAttempt =
@@ -56,7 +66,13 @@ export type LoginAttempt =
       /** Call once the login has fully succeeded. */
       succeeded: () => Promise<void>;
     }
-  | { allowed: false; retryAfterSeconds: number };
+  | {
+      allowed: false;
+      email: string;
+      retryAfterSeconds: number;
+      /** Record only these in the activity log, so blocked attempts can't flood it. */
+      justBlocked: boolean;
+    };
 
 /**
  * Call before checking a password. The attempt counts as a failure until
@@ -69,10 +85,10 @@ export async function startLoginAttempt(rawEmail: string): Promise<LoginAttempt>
   const ip = await clientIp();
 
   // The visitor comes first: once blocked, they can't use up someone else's account limit.
-  let wait = ip ? await count(db, `login:ip:${keyedHash("login-ip", network(ip))}`, PER_IP) : await count(db, "login:shared", SHARED);
+  let result = ip ? await count(db, `login:ip:${keyedHash("login-ip", network(ip))}`, PER_IP) : await count(db, "login:shared", SHARED);
   const accountKey = `login:account:${keyedHash("login-account", email)}`;
-  if (!wait) wait = await count(db, accountKey, PER_ACCOUNT);
-  if (wait) return { allowed: false, retryAfterSeconds: Math.ceil(wait / 1000) };
+  if (!result.wait) result = await count(db, accountKey, PER_ACCOUNT);
+  if (result.wait) return { allowed: false, email, retryAfterSeconds: Math.ceil(result.wait / 1000), justBlocked: result.justBlocked };
 
   // Finished windows are no longer needed.
   await db.rateLimit.deleteMany({ where: { key: { startsWith: "login:" }, lastRequest: { lte: BigInt(Date.now() - WINDOW_MS) } } });

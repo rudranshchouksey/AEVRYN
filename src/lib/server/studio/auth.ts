@@ -65,8 +65,8 @@ function createAuth() {
       useSecureCookies: env.BETTER_AUTH_URL.startsWith("https://"),
       // The cookie is sent only to /admin, never to public pages.
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax", path: "/admin" },
-      // Only Vercel sets this header itself; anywhere else a visitor could forge it.
-      ipAddress: process.env.VERCEL ? { ipAddressHeaders: ["x-vercel-forwarded-for"] } : { disableIpTracking: true },
+      // Never store visitors' IP addresses with their sessions. Login limits read the IP themselves (request.ts).
+      ipAddress: { disableIpTracking: true },
     },
 
     // Must stay last: it writes Better Auth's cookies from server actions.
