@@ -19,30 +19,33 @@ export type StudioAccess = Access & { sessionId: string; name: string; email: st
 
 const LOGIN = "/admin/login";
 
-/** One live session, its active account, roles and permissions; or null. */
+/**
+ * One live session, its active account, roles and permissions; or null. Written
+ * as a single query because Prisma would send six, one after another, and every
+ * admin page waits for this. Returns one row per role and permission.
+ *
+ * clock_timestamp(), not now(): inside a transaction now() stays at its start, so
+ * a session that expired while waiting for the account lock would still count.
+ */
 async function readAccess(db: Db, sessionId: string): Promise<StudioAccess | null> {
-  const session = await db.session.findFirst({
-    where: { id: sessionId, expiresAt: { gt: new Date() }, user: { status: "ACTIVE" } },
-    select: {
-      user: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          roles: { select: { role: { select: { key: true, permissions: { select: { permission: { select: { key: true } } } } } } } },
-        },
-      },
-    },
-  });
-  if (!session) return null;
-  const { id, name, email, roles } = session.user;
+  const rows = await db.$queryRaw<{ id: string; name: string; email: string; role: string | null; permission: string | null }[]>`
+    SELECT u."id"::text AS "id", u."name", u."email", r."key" AS "role", p."key" AS "permission"
+    FROM "sessions" s
+    JOIN "users" u ON u."id" = s."userId"
+    LEFT JOIN "user_roles" ur ON ur."userId" = u."id"
+    LEFT JOIN "roles" r ON r."id" = ur."roleId"
+    LEFT JOIN "role_permissions" rp ON rp."roleId" = r."id"
+    LEFT JOIN "permissions" p ON p."id" = rp."permissionId"
+    WHERE s."id" = ${sessionId}::uuid AND s."expiresAt" > clock_timestamp() AND u."status" = 'ACTIVE'`;
+  const [person] = rows;
+  if (!person) return null;
   return {
     sessionId,
-    userId: id,
-    name,
-    email,
-    roles: new Set(roles.map(({ role }) => role.key)),
-    permissions: new Set(roles.flatMap(({ role }) => role.permissions.map(({ permission }) => permission.key))),
+    userId: person.id,
+    name: person.name,
+    email: person.email,
+    roles: new Set(rows.flatMap(({ role }) => role ?? [])),
+    permissions: new Set(rows.flatMap(({ permission }) => permission ?? [])),
   };
 }
 

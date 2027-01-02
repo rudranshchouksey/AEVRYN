@@ -8,6 +8,10 @@ function createClient() {
     connectionString: studioEnv().DATABASE_URL,
     // The driver waits forever by default. An unreachable database must fail, not hang.
     connectionTimeoutMillis: 10_000,
+    // Opening a connection from outside the US takes about 3 seconds, so on a developer's computer
+    // it stays open for 5 idle minutes. Vercel can pause a server at any time, so there it closes
+    // after the driver's usual 10 seconds.
+    idleTimeoutMillis: process.env.VERCEL ? 10_000 : 300_000,
   });
   return new PrismaClient({ adapter, errorFormat: "minimal", transactionOptions: { maxWait: 10_000, timeout: 20_000 } });
 }

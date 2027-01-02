@@ -26,6 +26,12 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
+/** Deletes the login cookie. Its own settings are reused, or the browser would ignore the request. */
+async function clearLoginCookie() {
+  const { name, attributes } = (await getAuth().$context).authCookies.sessionToken;
+  (await cookies()).set(name, "", { httpOnly: true, sameSite: "lax", secure: attributes.secure, path: attributes.path, maxAge: 0 });
+}
+
 /** Checks one login. Returns null once the person is signed in. */
 async function attemptLogin(email: string, password: string): Promise<LoginState | null> {
   const db = getDb();
@@ -53,17 +59,17 @@ async function attemptLogin(email: string, password: string): Promise<LoginState
   }
 
   try {
-    await attempt.succeeded();
     await db.$transaction(async (tx) => {
       await tx.user.update({ where: { id: signedIn.user.id }, data: { lastLoginAt: new Date() }, select: { id: true } });
       await writeAudit(tx, { action: "auth.login", outcome: "SUCCESS", actorId: signedIn.user.id, ip });
     });
   } catch (error) {
     // A login that can't be recorded is refused: take the cookie back, then end the session.
-    (await cookies()).delete({ name: (await auth.$context).authCookies.sessionToken.name, path: "/admin" });
+    await clearLoginCookie();
     await db.session.deleteMany({ where: { token: signedIn.token } });
     throw error;
   }
+  attempt.succeeded();
   return null;
 }
 
@@ -95,6 +101,7 @@ export async function login(_previous: LoginState, formData: FormData): Promise<
 /**
  * Ends this session in the database and records it, together. If that fails it
  * throws and the error page says so, rather than pretending the person is out.
+ * The browser then reloads at the login page: see LogoutForm.
  */
 export async function logout(): Promise<void> {
   const access = await getAccess();
@@ -105,8 +112,9 @@ export async function logout(): Promise<void> {
       // Nothing to record if another tab already logged out.
       if (count) await writeAudit(tx, { action: "auth.logout", outcome: "SUCCESS", actorId: access.userId, ip });
     });
+    await clearLoginCookie();
+  } else {
+    // Clears the cookie, and the session of an account that is no longer active.
+    await getAuth().api.signOut({ headers: await headers() });
   }
-  // Clears the cookie, and the session of an account that is no longer active.
-  await getAuth().api.signOut({ headers: await headers() });
-  redirect("/admin/login");
 }

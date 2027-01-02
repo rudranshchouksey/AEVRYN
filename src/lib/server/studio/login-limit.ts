@@ -1,5 +1,6 @@
 import "server-only";
 import { isIPv4 } from "node:net";
+import { after } from "next/server";
 import { type Db, getDb } from "./db";
 import { clientIp, keyedHash, normaliseEmail } from "./request";
 
@@ -58,13 +59,27 @@ async function count(db: Db, key: string, limit: number): Promise<Count> {
   };
 }
 
+/**
+ * Removes counters once the response has been sent, so nobody waits for it. If
+ * it fails, old counters simply stay a little longer, which is the strict side.
+ */
+function removeLater(db: Db, where: Parameters<Db["rateLimit"]["deleteMany"]>[0]) {
+  after(async () => {
+    try {
+      await db.rateLimit.deleteMany(where);
+    } catch {
+      console.error(JSON.stringify({ event: "studio.login_limit_cleanup_failed" }));
+    }
+  });
+}
+
 export type LoginAttempt =
   | {
       allowed: true;
       /** Sign in with exactly this address: it is the one that was counted. */
       email: string;
-      /** Call once the login has fully succeeded. */
-      succeeded: () => Promise<void>;
+      /** Call once the login has fully succeeded. Clears this account's failures. */
+      succeeded: () => void;
     }
   | {
       allowed: false;
@@ -91,13 +106,11 @@ export async function startLoginAttempt(rawEmail: string): Promise<LoginAttempt>
   if (result.wait) return { allowed: false, email, retryAfterSeconds: Math.ceil(result.wait / 1000), justBlocked: result.justBlocked };
 
   // Finished windows are no longer needed.
-  await db.rateLimit.deleteMany({ where: { key: { startsWith: "login:" }, lastRequest: { lte: BigInt(Date.now() - WINDOW_MS) } } });
+  removeLater(db, { where: { key: { startsWith: "login:" }, lastRequest: { lte: BigInt(Date.now() - WINDOW_MS) } } });
 
   return {
     allowed: true,
     email,
-    succeeded: async () => {
-      await db.rateLimit.deleteMany({ where: { key: accountKey } });
-    },
+    succeeded: () => removeLater(db, { where: { key: accountKey } }),
   };
 }
