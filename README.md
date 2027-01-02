@@ -66,6 +66,12 @@ Public pages are in `src/app/(site)/`, which supplies the header and footer. The
 folder name is not part of any URL. `src/app/layout.tsx` holds only what every
 route shares.
 
+## Studio OS (internal admin)
+
+`/admin` is AEVRYN’s internal workspace, still in development. The public site
+builds and runs without its settings. Setup, roles, invitations and password
+resets are explained in `docs/studio-os/authentication.md`.
+
 ## Content rules
 
 - Brand colours live only in `src/styles/tokens.css`; copy lives in `src/content/`.
