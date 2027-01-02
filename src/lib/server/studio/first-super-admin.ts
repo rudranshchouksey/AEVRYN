@@ -1,10 +1,8 @@
 import "server-only";
-import { z } from "zod";
 import { PERMISSIONS, type RoleKey } from "@/lib/studio/access";
 import { writeAudit } from "./audit";
-import { getAuth } from "./auth";
+import { createAccount, emailSchema, hashPassword, nameSchema, passwordLimits } from "./credentials";
 import { type Db, getDb, lockAccounts } from "./db";
-import { normaliseEmail } from "./request";
 
 /**
  * Creates the first Super Admin. Used only by scripts/create-super-admin.mjs,
@@ -17,24 +15,7 @@ export class SetupRefused extends Error {
   override name = "SetupRefused";
 }
 
-export const nameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(100)
-  .regex(/^\P{Cc}*$/u);
-
-/** The same rules as the login form. */
-export const emailSchema = z
-  .string()
-  .max(320)
-  .transform(normaliseEmail)
-  .pipe(z.email().max(254));
-
-/** The password settings and functions that login uses. */
-const passwords = async () => (await getAuth().$context).password;
-
-export const passwordLimits = async () => (await passwords()).config;
+export { emailSchema, nameSchema, passwordLimits };
 
 /** Returns the Super Admin role's id, or refuses. Reads only. */
 export async function requireNoSuperAdmin(db: Db): Promise<string> {
@@ -55,11 +36,9 @@ export async function createFirstSuperAdmin(input: { name: string; email: string
   const name = nameSchema.parse(input.name);
   const email = emailSchema.parse(input.email);
 
-  const { config, hash, verify } = await passwords();
-  if (input.password.length < config.minPasswordLength || input.password.length > config.maxPasswordLength) throw new SetupRefused("The password's length isn't allowed.");
-  const passwordHash = await hash(input.password);
-  // Better to stop here than to save an account nobody can log in to.
-  if (!(await verify({ hash: passwordHash, password: input.password }))) throw new SetupRefused("The password could not be checked after hashing.");
+  const { minPasswordLength, maxPasswordLength } = await passwordLimits();
+  if (input.password.length < minPasswordLength || input.password.length > maxPasswordLength) throw new SetupRefused("The password's length isn't allowed.");
+  const passwordHash = await hashPassword(input.password);
 
   await getDb().$transaction(async (tx) => {
     await lockAccounts(tx);
@@ -67,16 +46,13 @@ export async function createFirstSuperAdmin(input: { name: string; email: string
     const roleId = await requireNoSuperAdmin(tx);
     if (await tx.user.findUnique({ where: { email }, select: { id: true } })) throw new SetupRefused("An account with this email already exists. It was not changed.");
 
-    const user = await tx.user.create({ data: { name, email, status: "ACTIVE" }, select: { id: true } });
-    // Better Auth finds password logins by exactly these two values.
-    await tx.account.create({ data: { userId: user.id, providerId: "credential", accountId: user.id, password: passwordHash }, select: { id: true } });
     // No assignedById: there is nobody to have assigned it.
-    await tx.userRole.create({ data: { userId: user.id, roleId }, select: { id: true } });
+    const userId = await createAccount(tx, { name, email, passwordHash, roleId });
     await writeAudit(tx, {
       action: "user.created",
       outcome: "SUCCESS",
       actorId: null,
-      target: { type: "user", id: user.id },
+      target: { type: "user", id: userId },
       details: { reason: "first-super-admin", role: SUPER_ADMIN },
       ip: null,
     });

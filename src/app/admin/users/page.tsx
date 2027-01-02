@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { LocalTime } from "@/components/admin/local-time";
+import { TeamInvitations } from "@/components/admin/team-invitations";
 import { TeamMemberControls } from "@/components/admin/team-member-controls";
 import { requirePermission } from "@/lib/server/studio/access";
 import { listTeam } from "@/lib/server/studio/accounts";
+import { listInvitations } from "@/lib/server/studio/invitations";
 import { canGrantRole, canManageAccount, ROLES, type RoleKey } from "@/lib/studio/access";
 
 export const metadata: Metadata = { title: "Team" };
@@ -12,7 +14,7 @@ const roleName = (key: string) => (Object.hasOwn(ROLES, key) ? ROLES[key as Role
 
 export default async function TeamPage() {
   const access = await requirePermission("users.view");
-  const team = await listTeam();
+  const [team, invitations] = await Promise.all([listTeam(), access.permissions.has("users.invite") ? listInvitations(access) : null]);
 
   // These only decide what to show. The server checks every change again.
   const managesUsers = access.permissions.has("users.manage");
@@ -68,6 +70,8 @@ export default async function TeamPage() {
           );
         })}
       </ul>
+
+      {invitations && <TeamInvitations roleOptions={roleOptions} invitations={invitations.map(({ expiresAt, ...invitation }) => ({ ...invitation, expiresAt: expiresAt.toISOString() }))} />}
     </AdminShell>
   );
 }

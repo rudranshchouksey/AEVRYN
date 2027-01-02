@@ -11,6 +11,8 @@ import { clientIp, keyedHash, normaliseEmail } from "./request";
  *  - 5 failures per account, whether or not the account exists,
  *  - 20 attempts shared by everyone when there is no trusted IP.
  *
+ * Invitation links have their own limit: 30 uses per IP address, or 60 shared.
+ *
  * Each covers 15 minutes from the first attempt. Addresses and emails are
  * stored only as keyed hashes. If the database can't be reached this throws,
  * and the login must be refused.
@@ -19,6 +21,8 @@ const WINDOW_MS = 15 * 60 * 1000;
 const PER_IP = 10;
 const PER_ACCOUNT = 5;
 const SHARED = 20;
+const LINKS_PER_IP = 30;
+const LINKS_SHARED = 60;
 
 /** One home or office usually holds a whole IPv6 /64, so count it as one visitor. */
 function network(ip: string): string {
@@ -73,6 +77,18 @@ function removeLater(db: Db, where: Parameters<Db["rateLimit"]["deleteMany"]>[0]
   });
 }
 
+/** Finished windows are no longer needed. */
+const removeFinished = (db: Db) => removeLater(db, { where: { lastRequest: { lte: BigInt(Date.now() - WINDOW_MS) } } });
+
+/** Call before looking up a link's token. Returns 0 if allowed, or the seconds to wait. */
+export async function startLinkAttempt(): Promise<number> {
+  const db = getDb();
+  const ip = await clientIp();
+  const { wait } = ip ? await count(db, `link:ip:${keyedHash("link-ip", network(ip))}`, LINKS_PER_IP) : await count(db, "link:shared", LINKS_SHARED);
+  if (!wait) removeFinished(db);
+  return Math.ceil(wait / 1000);
+}
+
 export type LoginAttempt =
   | {
       allowed: true;
@@ -105,8 +121,7 @@ export async function startLoginAttempt(rawEmail: string): Promise<LoginAttempt>
   if (!result.wait) result = await count(db, accountKey, PER_ACCOUNT);
   if (result.wait) return { allowed: false, email, retryAfterSeconds: Math.ceil(result.wait / 1000), justBlocked: result.justBlocked };
 
-  // Finished windows are no longer needed.
-  removeLater(db, { where: { key: { startsWith: "login:" }, lastRequest: { lte: BigInt(Date.now() - WINDOW_MS) } } });
+  removeFinished(db);
 
   return {
     allowed: true,
