@@ -5,17 +5,17 @@ import { emailSchema } from "./credentials";
 
 /** Checks everything the browser sends about clients, contacts and notes. Messages are safe to show, and never repeat what was typed. */
 
-const keys = <K extends string>(labels: Record<K, string>) => Object.keys(labels) as [K, ...K[]];
+export const keys = <K extends string>(labels: Record<K, string>) => Object.keys(labels) as [K, ...K[]];
 
 /** One line of text, without control characters. */
-const line = (max: number) =>
+export const line = (max: number) =>
   z
     .string()
     .trim()
     .max(max, `Use ${max} characters or fewer.`)
     .regex(/^\P{Cc}*$/u, "Use plain text on one line.");
 
-const paragraphs = (max: number) =>
+export const paragraphs = (max: number) =>
   z
     .string()
     .transform((value) => value.replace(/\r\n?/g, "\n").trim())
@@ -26,7 +26,7 @@ const paragraphs = (max: number) =>
         .regex(/^(?:\P{Cc}|[\n\t])*$/u, "Use plain text."),
     );
 
-const orNull = (value: string) => value || null;
+export const orNull = (value: string) => value || null;
 
 const website = line(LIMITS.website).transform((value, context) => {
   if (!value) return null;
@@ -74,15 +74,15 @@ export type ClientInput = z.output<typeof clientSchema>;
 export type ContactInput = z.output<typeof contactSchema>;
 
 export type FieldErrors = Record<string, string>;
-type Parsed<T> = { ok: true; data: T } | { ok: false; errors: FieldErrors };
+export type Parsed<T> = { ok: true; data: T } | { ok: false; errors: FieldErrors };
 
 /** Text only: a file, or a missing field, counts as empty. */
-function text(form: FormData, name: string): string {
+export function text(form: FormData, name: string): string {
   const value = form instanceof FormData ? form.get(name) : null;
   return typeof value === "string" ? value : "";
 }
 
-function check<S extends z.ZodObject>(schema: S, form: FormData, prefix = ""): Parsed<z.output<S>> {
+export function check<S extends z.ZodObject>(schema: S, form: FormData, prefix = ""): Parsed<z.output<S>> {
   const result = schema.safeParse(Object.fromEntries(Object.keys(schema.shape).map((name) => [name, text(form, prefix + name)])));
   if (result.success) return { ok: true, data: result.data };
   const errors: FieldErrors = {};
