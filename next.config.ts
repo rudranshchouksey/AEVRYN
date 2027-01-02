@@ -40,6 +40,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Lets Studio OS answer with a real 403: see requirePermission in access.ts.
+  // Experimental, so recheck it before upgrading Next.js.
+  experimental: { authInterrupts: true },
   images: {
     formats: ["image/avif", "image/webp"],
   },

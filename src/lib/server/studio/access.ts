@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { forbidden, redirect } from "next/navigation";
 import { cache } from "react";
 import { type Access, canGrantRole, canManageAccount, type PermissionKey, type RoleKey } from "@/lib/studio/access";
 import { Prisma } from "../../../../generated/prisma/client";
@@ -81,7 +81,7 @@ export const getAccess = cache(async (): Promise<StudioAccess | null> => {
   return session ? readAccess(getDb(), session.session.id) : null;
 });
 
-/** Thrown when someone is not allowed to do something. The message is safe to log, not to show. */
+/** Thrown when someone may not make a change. Pages use `forbidden()` instead. The message is safe to log, not to show. */
 export class ForbiddenError extends Error {
   constructor(
     readonly reason: string,
@@ -93,15 +93,19 @@ export class ForbiddenError extends Error {
 }
 
 /**
- * For pages: call it before reading any data. Signed-out visitors go to login;
- * without the permission it throws, so the page shows an error and no data.
+ * For pages: call it before reading any data, and never inside try/catch.
+ * Signed-out visitors go to login. Without the permission, the page is replaced
+ * by admin/forbidden.tsx and sent with HTTP 403.
+ *
+ * The 403 needs this to finish before the page starts sending. A loading.tsx, or
+ * calling this inside <Suspense>, would still refuse but send 200 instead.
  */
 export async function requirePermission(permission: PermissionKey): Promise<StudioAccess> {
   const access = await getAccess();
   if (!access) redirect(LOGIN);
   if (!access.permissions.has(permission)) {
     await auditRefusal({ action: "access.page", actorId: access.userId, details: { permission }, ip: await clientIp() });
-    throw new ForbiddenError("missing-permission");
+    forbidden();
   }
   return access;
 }
