@@ -5,8 +5,12 @@ import { ThemedLogo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 import type { StudioAccess } from "@/lib/server/studio/access";
+import type { PermissionKey } from "@/lib/studio/access";
 
-const links = [{ name: "Dashboard", href: "/admin/dashboard" }] as const;
+const links = [
+  { name: "Dashboard", href: "/admin/dashboard", permission: "dashboard.view" },
+  { name: "Team", href: "/admin/users", permission: "users.view" },
+] as const satisfies { name: string; href: string; permission: PermissionKey }[];
 
 /**
  * The frame around signed-in pages: logo, navigation, account and logout. Pass
@@ -30,17 +34,19 @@ export function AdminShell({ access, current, children }: { access: StudioAccess
 
         <nav aria-label="Studio OS">
           <ul className="flex flex-wrap gap-1 lg:flex-col">
-            {links.map(({ name, href }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={href === current ? "page" : undefined}
-                  className={cn("flex min-h-11 items-center rounded-md px-3 text-small font-medium", href === current ? "bg-fg text-canvas" : "hover:text-link")}
-                >
-                  {name}
-                </Link>
-              </li>
-            ))}
+            {links
+              .filter(({ permission }) => access.permissions.has(permission))
+              .map(({ name, href }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    aria-current={href === current ? "page" : undefined}
+                    className={cn("flex min-h-11 items-center rounded-md px-3 text-small font-medium", href === current ? "bg-fg text-canvas" : "hover:text-link")}
+                  >
+                    {name}
+                  </Link>
+                </li>
+              ))}
             {/* Small screens skip these: the dashboard lists them too. */}
             {plannedModules(access.permissions).map(({ name }) => (
               <li key={name} className="hidden min-h-11 items-center justify-between gap-3 px-3 text-small text-fg-muted lg:flex">
