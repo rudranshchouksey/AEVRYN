@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "node scripts/audit-brand.mjs",
-    "build": "next build",
+    "build": "npm run db:generate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "audit:brand": "node scripts/audit-brand.mjs",
@@ -13,13 +13,22 @@
     "lint": "eslint .",
     "test:browser": "node tests/browser/run.mjs",
     "test:fixtures": "node tests/fixtures/run.mjs",
-    "content:pending": "node scripts/list-pending-content.mjs"
+    "content:pending": "node scripts/list-pending-content.mjs",
+    "db:validate": "prisma validate --config prisma7.config.ts",
+    "db:generate": "prisma generate --config prisma7.config.ts",
+    "db:seed": "node prisma/seed.mjs",
+    "admin:create-first": "node scripts/create-super-admin.mjs"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.32",
     "framer-motion": "15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
@@ -31,6 +40,7 @@
     "eslint-config-next": "16.5.3",
     "eslint-plugin-jsx-a11y": "6.10.2",
     "playwright-core": "1.66.1",
+    "prisma": "7.10.1",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3"
   },

@@ -3,8 +3,8 @@
 import { useEffect, type ReactNode } from "react";
 
 /*
- * Route entrance, used by src/app/template.tsx (which re-mounts on every
- * navigation). The very first load is NOT animated — content is visible in
+ * Route entrance, used by src/app/(site)/template.tsx (which re-mounts on
+ * every navigation) and the 404 page. The very first load is NOT animated — content is visible in
  * the server HTML immediately (good for LCP and no-JS); only subsequent
  * client navigations fade and settle in (CSS, .page-enter).
  *

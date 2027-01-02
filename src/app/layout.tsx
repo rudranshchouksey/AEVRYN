@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
-import { SiteJsonLd } from "@/components/seo/json-ld";
 import { revealTimings } from "@/components/motion/reveal";
-import { RevealObserver } from "@/components/motion/reveal-observer";
-import { Providers } from "@/components/providers/providers";
 import { themeInitScript } from "@/components/providers/theme-provider";
 import { brand } from "@/content/brand";
 import { brandColors } from "@/lib/brand-colors";
@@ -45,6 +40,10 @@ export const viewport: Viewport = {
 /** Without JavaScript, scroll reveals would stay hidden — force them visible. */
 const noJsReveal = "[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}";
 
+/**
+ * Only what every route needs: document, fonts, theme script and metadata.
+ * The public header, footer and providers are in (site)/layout.tsx.
+ */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // data-scroll-behavior: route changes jump to the top instantly; CSS smooth scrolling still applies to in-page anchors.
@@ -56,27 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <style>{noJsReveal}</style>
         </noscript>
       </head>
-      <body>
-        <SiteJsonLd />
-        <RevealObserver />
-        <Providers>
-          {/* #site-root is made inert while the full-screen menu (portalled to <body>) is open. */}
-          <div id="site-root" className="flex min-h-dvh flex-col">
-            <span id="top" />
-            <a
-              href="#main"
-              className="sr-only-focusable fixed left-4 top-4 z-[200] rounded-pill bg-accent px-5 py-3 text-small font-medium text-accent-fg"
-            >
-              Skip to content
-            </a>
-            <SiteHeader />
-            <main id="main" tabIndex={-1} className="flex-1 outline-none">
-              {children}
-            </main>
-            <SiteFooter />
-          </div>
-        </Providers>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
